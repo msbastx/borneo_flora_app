@@ -5,7 +5,8 @@ Ada dua rangkaian pengujian otomatis. Keduanya menghasilkan tabel **Kode, Use ca
 | Rangkaian | Berkas | Yang diuji | Butuh |
 | --- | --- | --- | --- |
 | REST API | `tool/blackbox_api.py` | Endpoint server yang dipanggil aplikasi (30 skenario) | Python 3.9+, tanpa paket tambahan |
-| Aplikasi | `integration_test/blackbox_test.dart` | Alur layar di HP, UC-01 sampai UC-08 (20 skenario) | HP Android lewat USB dan Flutter SDK |
+| Aplikasi | `integration_test/blackbox_test.dart` | Alur layar di HP, UC-01 sampai UC-08 (21 skenario) | HP Android lewat USB dan Flutter SDK |
+| Rekap | `tool/blackbox_rekap.py` | Menggabungkan kedua hasil menjadi tabel laporan | Python 3.9+ |
 
 Laporan yang dibuat pengujian ditandai supaya mudah dihapus. Tes API memakai `client_id` berawalan `bbt-`, sedangkan tes aplikasi memakai nama pelapor `[BBT] Blackbox Test`.
 
@@ -57,7 +58,7 @@ API-02 sengaja dinyatakan **Gagal** bila belum ada satu pun `ai_key` 0–74 yang
    adb push flora.jpg   /sdcard/Android/data/biodiversitas.florneo/files/blackbox/flora.jpg
    adb push endemik.jpg /sdcard/Android/data/biodiversitas.florneo/files/blackbox/endemik.jpg
    ```
-   Tanpa foto ini, APP-15 dan APP-16 tercatat **Dilewati** beserta alasannya.
+   Tanpa foto ini, APP-16 dan APP-17 tercatat **Dilewati** beserta alasannya.
 
 ### Menjalankan
 
@@ -78,7 +79,7 @@ flutter test integration_test/blackbox_test.dart -d <id-hp>
 **Perhatian:**
 - Tes menghapus data aplikasi di HP, yaitu riwayat, antrean, dan profil.
 - Tes mengirim laporan sungguhan ke server yang aktif, secara default produksi.
-- HP harus tersambung internet untuk APP-14, APP-19, dan APP-20.
+- HP harus tersambung internet untuk APP-15, APP-20, dan APP-21.
 
 ### Apa yang diganti tes
 
@@ -96,26 +97,27 @@ Model AI, SQLite, REST API, dan WebView berjalan asli.
 
 | Kode | Use case | Skenario |
 | --- | --- | --- |
-| APP-01 | UC-02 A1 | Panduan tampil otomatis saat pertama dibuka |
-| APP-02 | UC-02 | Membaca panduan sampai selesai, penanda tersimpan |
-| APP-03 | Profil | Validasi email, lalu profil pelapor tersimpan |
-| APP-04 | UC-02 | Membuka panduan dari menu |
-| APP-05 | UC-08 A1 | Riwayat kosong |
-| APP-06 | UC-06 | Pencarian di indeks flora lokal |
-| APP-07 | UC-05 A1 | Pencarian tanpa hasil |
-| APP-08 | UC-01 | Model dimuat (waktu muat dicatat) |
-| APP-09 | UC-01 | Batal memilih gambar |
-| APP-10 | UC-01 A3 | Gambar bukan flora tidak dinyatakan terverifikasi (waktu inferensi dicatat) |
-| APP-11 | UC-03 A1 | Menolak mengirim citra |
-| APP-12 | UC-03 A2 | Kirim saat offline, laporan masuk antrean |
-| APP-13 | UC-03 A2 | Status "Menunggu jaringan" |
-| APP-14 | UC-03 A3 | Terkirim otomatis saat jaringan kembali |
-| APP-15 | UC-01 | Identifikasi foto flora asli |
-| APP-16 | UC-04 | Kirim temuan endemik |
-| APP-17 | UC-08 | Daftar dan detail riwayat |
-| APP-18 | UC-05 | Tab ILMIAH pada detail spesies |
-| APP-19 | UC-06 | Katalog portal (WebView) |
-| APP-20 | UC-07 | Peta sebaran (WebView) |
+| APP-01 | UC-02 A1 | Panduan tampil otomatis saat aplikasi dibuka |
+| APP-02 | UC-02 | Membaca panduan sampai langkah terakhir |
+| APP-03 | UC-02 A2 | Mencentang "Jangan tampilkan panduan ini lagi", penanda tersimpan |
+| APP-04 | Profil | Validasi email, lalu profil pelapor tersimpan |
+| APP-05 | UC-02 | Membuka panduan dari menu, pilihan tetap tercentang |
+| APP-06 | UC-08 A1 | Riwayat kosong |
+| APP-07 | UC-06 | Pencarian di indeks flora lokal |
+| APP-08 | UC-05 A1 | Pencarian tanpa hasil |
+| APP-09 | UC-01 | Model dimuat (waktu muat dicatat) |
+| APP-10 | UC-01 | Batal memilih gambar |
+| APP-11 | UC-01 A3 | Gambar bukan flora tidak dinyatakan terverifikasi (waktu inferensi dicatat) |
+| APP-12 | UC-03 A1 | Menolak mengirim citra |
+| APP-13 | UC-03 A2 | Kirim saat offline, laporan masuk antrean |
+| APP-14 | UC-03 A2 | Status "Menunggu jaringan" |
+| APP-15 | UC-03 A3 | Terkirim otomatis saat jaringan kembali |
+| APP-16 | UC-01 | Identifikasi foto flora asli |
+| APP-17 | UC-04 | Kirim temuan endemik |
+| APP-18 | UC-08 | Daftar dan detail riwayat |
+| APP-19 | UC-05 | Tab ILMIAH pada detail spesies |
+| APP-20 | UC-06 | Katalog portal (WebView) |
+| APP-21 | UC-07 | Peta sebaran (WebView) |
 
 Bila sebuah skenario gagal, skenario berikutnya tetap berjalan, dan status setiap skenario ada di tabel. Tes Flutter itu sendiri tetap tercatat "lulus" selama rangkaian selesai dijalankan, karena `flutter drive` hanya menyimpan file hasil bila tes lulus. Bacalah kolom **Status** untuk hasil sebenarnya.
 
@@ -137,18 +139,37 @@ docker compose -f docker-compose.production.yml run --rm django python /app/mana
 
 Perintah ini menghapus laporan beserta fotonya, tinjauan kurator, penilaian Kebun Raya, dan titik peta buatan laporan itu. Laporan pengguna asli tidak tersentuh.
 
-## 4. Perbedaan spesifikasi Bab 3 dengan aplikasi saat ini
+## 4. Rekap untuk laporan
 
-Temuan ini muncul saat menyusun skenario. Hasil yang diharapkan di tes mengikuti perilaku aplikasi sekarang, jadi bagian Bab 3 berikut sebaiknya disesuaikan, atau aplikasinya yang diubah.
+Setelah tes API dan tes aplikasi selesai, jalankan:
 
-| Bagian Bab 3 | Spesifikasi | Aplikasi saat ini |
-| --- | --- | --- |
-| UC-01 prakondisi | Model telah dikuantisasi | `export_model.py` tidak melakukan kuantisasi. Bobot masih presisi penuh (±17,8 MB). |
-| UC-01 langkah 7 dan 10 | Tiga nilai tertinggi, hasil teratas + dua alternatif | `topK = 4`, hasil teratas + tiga kandidat lain |
-| UC-01 A4 | Spesies sensitif → UC-04 | Sesuai, tetapi hanya bila skor ≥ 99,3% dan metadata server terverifikasi |
-| UC-02 A2 | Pengguna menandai panduan agar tidak tampil lagi | Tidak ada pilihan. Panduan otomatis hanya tampil sekali, dan penanda tersimpan sendiri. |
-| UC-04 langkah 3 | Memicu pemberitahuan ke pihak terkait | Tidak ada notifikasi. Laporan muncul di antrean panel Kebun Raya dan admin portal. |
-| UC-04 A1 | Non-endemik langsung disahkan lalu tampil di peta | Dikirim sebagai "Flora generik" untuk dataset dan tetap menunggu tinjauan. Tidak otomatis tampil di peta. |
-| UC-05 | Detail spesies dari basis data lokal, lengkap dengan sumber referensi | Detail tampil di tab RINGKASAN, ILMIAH, dan KONSERVASI pada layar hasil. Indeks lokal tidak punya halaman detail, dan detail lengkap ada di katalog portal (WebView). |
-| UC-06 | Katalog dari basis data lokal hasil sinkronisasi | Default WebView katalog portal. Indeks lokal dari aset hanya cadangan offline. |
-| Teks panduan | "84 rekaman flora", "di atas 60% cukup dapat dipercaya" | Model mengenali 75 kelas. Ambang kandidat 45%, ambang penerimaan 99,3%. |
+```powershell
+python tool/blackbox_rekap.py
+```
+
+Alat ini mengambil `blackbox_api_*.csv` dan `blackbox_app_*.csv` terbaru di `blackbox_results/`, lalu membuat:
+
+- `rekap_blackbox_<waktu>.html`, yang otomatis terbuka di browser. Isinya:
+  - ringkasan angka,
+  - tabel rekap per rangkaian dan per use case,
+  - grafik batang,
+  - tabel detail per use case (No, Kode, Skenario, Data uji, Hasil yang diharapkan, Hasil pengujian, Kesimpulan).
+
+  Setiap tabel punya tombol **Salin tabel** untuk ditempel langsung ke Word dengan garis tabel dan huruf Times New Roman 12 pt. Halaman juga bisa dicetak ke PDF (Ctrl+P).
+- `rekap_blackbox_<waktu>.csv` dan `.md`, berisi rekap per use case.
+
+Opsi:
+
+```powershell
+python tool/blackbox_rekap.py --kesimpulan sesuai   # "Sesuai/Tidak sesuai" (default "Valid/Tidak valid")
+python tool/blackbox_rekap.py --nomor-tabel 12      # penomoran tabel dimulai dari Tabel 12
+python tool/blackbox_rekap.py --api file_api.csv --app file_app.csv
+```
+
+Titik koma dalam teks hasil diganti koma, sesuai aturan penulisan laporan.
+
+## 5. Catatan penyesuaian
+
+- UC-02 A2 sudah tersedia. Panduan memiliki pilihan **"Jangan tampilkan panduan ini lagi saat aplikasi dibuka"**. Selama belum dicentang, panduan tampil otomatis setiap aplikasi dibuka. Saat panduan dibuka dari menu, pilihan mengikuti pengaturan terakhir dan bisa diubah.
+- UC-04 A1: foto non-endemik tetap dikirim sebagai "Flora generik" dan menunggu tinjauan sebelum tampil di peta. Hasil yang diharapkan di API-21 mengikuti perilaku ini.
+- UC-04: "pihak terkait" adalah admin Kebun Raya dan admin portal. Laporan muncul di antrean panel Kebun Raya dan admin portal.

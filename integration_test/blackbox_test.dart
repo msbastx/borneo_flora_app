@@ -38,6 +38,8 @@ import 'support/fakes.dart';
 const String reporterName = '[BBT] Blackbox Test';
 const String reporterEmail = 'blackbox.test@example.com';
 const String reporterPhone = '081234567890';
+const String dontShowAgainLabel =
+    'Jangan tampilkan panduan ini lagi saat aplikasi dibuka';
 
 const Key unidentifiedKey = ValueKey('unidentified-result');
 const Key candidateKey = ValueKey('candidate-result');
@@ -110,11 +112,11 @@ Future<void> _runScenarios({
   await log.step(
     code: 'APP-02',
     useCase: 'UC-02',
-    scenario: 'Membaca panduan sampai selesai',
-    testData: 'Tekan "Lanjut" tiga kali lalu "Mulai identifikasi"',
+    scenario: 'Membaca panduan sampai langkah terakhir',
+    testData: 'Tekan "Lanjut" tiga kali',
     expected:
-        'Panduan menampilkan jarak/fokus, pencahayaan, cara membaca hasil, '
-        'lalu menutup dan menyimpan penanda sudah dibaca',
+        'Panduan menampilkan cara mengambil citra (fokus, cahaya, latar), '
+        'cara membaca hasil, dan cara berkontribusi',
     body: () async {
       const List<String> titles = [
         'Isi bingkai dengan satu bagian tumbuhan',
@@ -125,25 +127,37 @@ Future<void> _runScenarios({
         await ui.tap(find.text('Lanjut'));
         await ui.waitFor(find.text(title));
       }
+      return 'Tiga langkah panduan tampil berurutan.';
+    },
+  );
+
+  await log.step(
+    code: 'APP-03',
+    useCase: 'UC-02 A2',
+    scenario: 'Menandai panduan agar tidak tampil otomatis lagi',
+    testData: 'Centang "Jangan tampilkan panduan ini lagi", lalu "Mulai identifikasi"',
+    expected: 'Panduan tertutup dan penanda tersimpan di pengaturan aplikasi',
+    body: () async {
+      await ui.tap(find.text(dontShowAgainLabel));
       await ui.tap(find.text('Mulai identifikasi'));
       await ui.waitFor(find.text('Kenalan dulu, yuk'));
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.reload();
       if (prefs.getBool('capture_guide_seen') != true) {
-        throw StepFailed('Penanda panduan tidak tersimpan.');
+        throw StepFailed('Penanda "jangan tampilkan lagi" tidak tersimpan.');
       }
-      return 'Tiga langkah panduan tampil berurutan, panduan tertutup, '
-          'penanda "sudah dibaca" tersimpan.';
+      return 'Panduan tertutup, penanda tersimpan sehingga panduan tidak tampil '
+          'otomatis pada pembukaan berikutnya.';
     },
   );
 
   // ------------------------------------------------------------ Profil
   await log.step(
-    code: 'APP-03',
+    code: 'APP-04',
     useCase: 'Profil',
     scenario: 'Mengisi profil pelapor dengan email salah lalu benar',
     testData: 'Nama "$reporterName", email "bukan-email", lalu email valid',
-    expected: 'Muncul pesan "Format email tidak valid."; setelah diperbaiki profil tersimpan',
+    expected: 'Muncul pesan "Format email tidak valid.", lalu profil tersimpan setelah diperbaiki',
     body: () async {
       await ui.waitFor(find.text('Kenalan dulu, yuk'));
       await ui.enter(find.widgetWithText(TextFormField, 'Nama'), reporterName);
@@ -176,23 +190,29 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-04',
+    code: 'APP-05',
     useCase: 'UC-02',
     scenario: 'Membuka panduan lagi dari menu beranda',
     testData: 'Menu → Panduan penggunaan → LEWATI',
-    expected: 'Panduan terbuka dari menu dan bisa ditutup kembali ke beranda',
+    expected:
+        'Panduan terbuka dari menu, pilihan "jangan tampilkan lagi" tetap tercentang, '
+        'dan bisa ditutup kembali ke beranda',
     body: () async {
       await ui.openHomeMenu('Panduan penggunaan');
       await ui.waitFor(find.textContaining('PANDUAN ·'));
+      final Checkbox option = ui.tester.widget<Checkbox>(find.byType(Checkbox));
+      if (option.value != true) {
+        throw StepFailed('Pilihan "jangan tampilkan lagi" tidak tercentang.');
+      }
       await ui.tap(find.text('LEWATI'));
       await ui.waitFor(find.text('Jantung Borneo'));
-      return 'Panduan terbuka lalu kembali ke beranda.';
+      return 'Panduan terbuka dengan pilihan tetap tercentang, lalu kembali ke beranda.';
     },
   );
 
   // ------------------------------------------------------------ UC-08 A1
   await log.step(
-    code: 'APP-05',
+    code: 'APP-06',
     useCase: 'UC-08 A1',
     scenario: 'Membuka riwayat saat belum ada identifikasi',
     testData: 'Riwayat kosong',
@@ -208,7 +228,7 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-06 (lokal)
   await log.step(
-    code: 'APP-06',
+    code: 'APP-07',
     useCase: 'UC-06',
     scenario: 'Mencari spesies di indeks flora lokal',
     testData: 'Kata kunci "Acalypha"',
@@ -228,7 +248,7 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-07',
+    code: 'APP-08',
     useCase: 'UC-05 A1',
     scenario: 'Pencarian tanpa hasil',
     testData: 'Kata kunci "zzzz-tidak-ada"',
@@ -251,7 +271,7 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-01
   final bool modelReady = await log.step(
-    code: 'APP-08',
+    code: 'APP-09',
     useCase: 'UC-01',
     scenario: 'Membuka layar identifikasi dan memuat model',
     testData: 'Tab IDENTIFIKASI, sumber GALERI',
@@ -276,7 +296,7 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-09',
+    code: 'APP-10',
     useCase: 'UC-01',
     scenario: 'Membatalkan pemilihan gambar di galeri',
     testData: 'Galeri ditutup tanpa memilih',
@@ -296,12 +316,12 @@ Future<void> _runScenarios({
 
   String? syntheticTier;
   await log.step(
-    code: 'APP-10',
+    code: 'APP-11',
     useCase: 'UC-01 A3',
     scenario: 'Identifikasi gambar yang bukan flora',
     testData: 'Gambar sintetis (lingkaran biru di latar oranye)',
     expected:
-        'Hasil tidak dinyatakan sebagai spesies terverifikasi; status tidak dikenal '
+        'Hasil tidak dinyatakan sebagai spesies terverifikasi, melainkan tidak dikenal '
         'atau kandidat dengan peringatan',
     body: () async {
       if (!modelReady) throw StepSkipped('Model belum siap.');
@@ -320,7 +340,7 @@ Future<void> _runScenarios({
   // ------------------------------------------------------------ UC-03
   bool unknownSheetAvailable = false;
   await log.step(
-    code: 'APP-11',
+    code: 'APP-12',
     useCase: 'UC-03 A1',
     scenario: 'Menolak mengirim citra tidak dikenali',
     testData: 'Pop-up laporan → "Jangan kirim"',
@@ -340,7 +360,7 @@ Future<void> _runScenarios({
 
   bool queuedOffline = false;
   await log.step(
-    code: 'APP-12',
+    code: 'APP-13',
     useCase: 'UC-03 A2',
     scenario: 'Mengirim citra tidak dikenali saat tidak ada jaringan',
     testData: 'Jaringan dimatikan → "Kirim citra"',
@@ -360,7 +380,7 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-13',
+    code: 'APP-14',
     useCase: 'UC-03 A2',
     scenario: 'Memeriksa antrean laporan saat offline',
     testData: 'Menu → Status laporan',
@@ -376,7 +396,7 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-14',
+    code: 'APP-15',
     useCase: 'UC-03 A3',
     scenario: 'Antrean terkirim otomatis saat jaringan kembali',
     testData: 'Jaringan dinyalakan lagi',
@@ -399,7 +419,7 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-01 utama
   await log.step(
-    code: 'APP-15',
+    code: 'APP-16',
     useCase: 'UC-01',
     scenario: 'Identifikasi foto flora yang dikenal model',
     testData: floraPhoto == null
@@ -427,14 +447,14 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-04
   await log.step(
-    code: 'APP-16',
+    code: 'APP-17',
     useCase: 'UC-04',
     scenario: 'Mengirim temuan spesies endemik',
     testData: endemicPhoto == null
         ? 'Foto endemik.jpg tidak tersedia'
         : '${p.basename(endemicPhoto.path)}, GPS Balikpapan',
     expected:
-        'Pop-up endemik tampil; setelah dikirim laporan masuk antrean dan terkirim '
+        'Pop-up endemik tampil, lalu laporan masuk antrean dan terkirim '
         'tanpa langsung tampil di peta',
     body: () async {
       if (!modelReady) throw StepSkipped('Model belum siap.');
@@ -468,11 +488,11 @@ Future<void> _runScenarios({
   // ------------------------------------------------------------ UC-08
   bool historyOpened = false;
   await log.step(
-    code: 'APP-17',
+    code: 'APP-18',
     useCase: 'UC-08',
     scenario: 'Melihat riwayat identifikasi',
     testData: 'Menu → Riwayat identifikasi → pilih baris pertama',
-    expected: 'Daftar riwayat berisi hasil sebelumnya; detail menampilkan tingkat keyakinan',
+    expected: 'Daftar riwayat berisi hasil sebelumnya dan detailnya menampilkan tingkat keyakinan',
     body: () async {
       if (syntheticTier == null) {
         throw StepSkipped('Belum ada identifikasi yang tersimpan.');
@@ -489,7 +509,7 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-05
   await log.step(
-    code: 'APP-18',
+    code: 'APP-19',
     useCase: 'UC-05',
     scenario: 'Melihat detail spesies dari hasil identifikasi',
     testData: 'Detail riwayat → tab ILMIAH',
@@ -509,7 +529,7 @@ Future<void> _runScenarios({
 
   // ------------------------------------------------------------ UC-06, UC-07
   await log.step(
-    code: 'APP-19',
+    code: 'APP-20',
     useCase: 'UC-06',
     scenario: 'Membuka katalog spesies portal (WebView)',
     testData: 'Tab INDEKS',
@@ -518,7 +538,7 @@ Future<void> _runScenarios({
   );
 
   await log.step(
-    code: 'APP-20',
+    code: 'APP-21',
     useCase: 'UC-07',
     scenario: 'Membuka peta sebaran spesies (WebView)',
     testData: 'Tab PETA',

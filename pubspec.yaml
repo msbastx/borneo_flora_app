@@ -50,6 +50,13 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  # Dipakai tes blackbox (integration_test/) untuk mengganti galeri, GPS,
+  # dan status jaringan tanpa mengubah kode aplikasi.
+  image_picker_platform_interface: ^2.11.1
+  geolocator_platform_interface: ^4.4.1
+  connectivity_plus_platform_interface: ^2.1.0
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.13.1
   flutter_native_splash: ^2.4.1

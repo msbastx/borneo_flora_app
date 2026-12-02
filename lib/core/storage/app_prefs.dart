@@ -25,6 +25,10 @@ class AppPrefs {
   static Future<void> markGuideSeen() async =>
       (await _prefs).setBool(_kGuideSeen, true);
 
+  /// true = panduan tidak lagi tampil otomatis saat aplikasi dibuka.
+  static Future<void> setGuideSeen(bool value) async =>
+      (await _prefs).setBool(_kGuideSeen, value);
+
   // ---- Profil pelapor ----
 
   /// True setelah formulir profil pernah ditampilkan (diisi atau dilewati).

@@ -79,9 +79,17 @@ class CaptureGuideScreen extends StatefulWidget {
     this.steps = kGuideSteps,
     this.onFinish,
     this.onSkip,
+    this.initialDontShowAgain = false,
+    this.onDontShowAgainChanged,
   });
 
   final List<GuideStep> steps;
+
+  /// Nilai awal pilihan "Jangan tampilkan panduan ini lagi".
+  final bool initialDontShowAgain;
+
+  /// Dipanggil setiap kali pengguna mengubah pilihan tersebut.
+  final ValueChanged<bool>? onDontShowAgainChanged;
 
   /// Dipanggil saat tombol terakhir ditekan ("Mulai identifikasi").
   final VoidCallback? onFinish;
@@ -96,6 +104,7 @@ class CaptureGuideScreen extends StatefulWidget {
 class _CaptureGuideScreenState extends State<CaptureGuideScreen> {
   final PageController _controller = PageController();
   int _index = 0;
+  late bool _dontShowAgain = widget.initialDontShowAgain;
 
   bool get _isLast => _index == widget.steps.length - 1;
 
@@ -117,6 +126,11 @@ class _CaptureGuideScreenState extends State<CaptureGuideScreen> {
   }
 
   void _skip() => (widget.onSkip ?? widget.onFinish)?.call();
+
+  void _setDontShowAgain(bool value) {
+    setState(() => _dontShowAgain = value);
+    widget.onDontShowAgainChanged?.call(value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +186,32 @@ class _CaptureGuideScreenState extends State<CaptureGuideScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 24, 0),
+                    child: InkWell(
+                      onTap: () => _setDontShowAgain(!_dontShowAgain),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: _dontShowAgain,
+                            onChanged: (value) =>
+                                _setDontShowAgain(value ?? false),
+                            activeColor: GuideColors.lime,
+                            checkColor: GuideColors.onLime,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          Expanded(
+                            child: Text(
+                              'Jangan tampilkan panduan ini lagi saat aplikasi dibuka',
+                              style: GuideText.body().copyWith(fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 6, 24, 16),
                     child: Text(
                       'PANDUAN INI BISA DIBUKA LAGI DARI BERANDA',
                       textAlign: TextAlign.center,

@@ -29,11 +29,22 @@ class FloraApp extends StatelessWidget {
   }
 }
 
-class _FirstLaunchGuide extends StatelessWidget {
+/// Panduan yang tampil otomatis saat aplikasi dibuka.
+///
+/// Panduan terus tampil pada pembukaan berikutnya sampai pengguna mencentang
+/// "Jangan tampilkan panduan ini lagi" (UC-02 A2).
+class _FirstLaunchGuide extends StatefulWidget {
   const _FirstLaunchGuide();
 
+  @override
+  State<_FirstLaunchGuide> createState() => _FirstLaunchGuideState();
+}
+
+class _FirstLaunchGuideState extends State<_FirstLaunchGuide> {
+  bool _dontShowAgain = false;
+
   Future<void> _complete(BuildContext context) async {
-    await AppPrefs.markGuideSeen();
+    await AppPrefs.setGuideSeen(_dontShowAgain);
     if (!context.mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const AppShell()),
@@ -45,6 +56,7 @@ class _FirstLaunchGuide extends StatelessWidget {
     return CaptureGuideScreen(
       onFinish: () => _complete(context),
       onSkip: () => _complete(context),
+      onDontShowAgainChanged: (value) => _dontShowAgain = value,
     );
   }
 }

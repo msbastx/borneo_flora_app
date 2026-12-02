@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../guide/capture_guide_screen.dart';
+import '../../guide/guide_launcher.dart';
 import '../../history/history_screen.dart';
 import '../identification_controller.dart';
 import '../identification_theme.dart';
@@ -14,16 +14,7 @@ class CaptureView extends StatelessWidget {
 
   final IdentificationController controller;
 
-  void _openGuide(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (ctx) => CaptureGuideScreen(
-          onFinish: () => Navigator.of(ctx).pop(),
-          onSkip: () => Navigator.of(ctx).pop(),
-        ),
-      ),
-    );
-  }
+  void _openGuide(BuildContext context) => openCaptureGuide(context);
 
   void _openHistory(BuildContext context) {
     Navigator.of(context).push(

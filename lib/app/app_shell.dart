@@ -7,7 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../core/ui/app_messenger.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/flora_index_screen.dart';
-import '../features/guide/capture_guide_screen.dart';
+import '../features/guide/guide_launcher.dart';
 import '../features/history/history_screen.dart';
 import '../features/identification/identification_controller.dart';
 import '../features/identification/identification_screen.dart';
@@ -136,14 +136,7 @@ class _AppShellState extends State<AppShell> {
   Future<void> _onMenuSelected(String value) async {
     switch (value) {
       case 'guide':
-        await Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => CaptureGuideScreen(
-              onFinish: () => Navigator.of(context).pop(),
-              onSkip: () => Navigator.of(context).pop(),
-            ),
-          ),
-        );
+        await openCaptureGuide(context);
         break;
       case 'history':
         await Navigator.of(context).push(

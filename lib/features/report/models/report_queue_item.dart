@@ -8,7 +8,7 @@ enum ReportType {
   endemicFinding('ENDEMIC_FINDING', 'reports/findings/', 'findings/',
       'Laporan temuan flora endemik'),
   genericSighting('GENERIC_SIGHTING', 'reports/sightings/', 'sightings/',
-      'Foto flora untuk dataset');
+      'Flora generik (foto untuk dataset)');
 
   final String value;
   final String endpoint;

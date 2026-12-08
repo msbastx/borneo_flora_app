@@ -8,19 +8,21 @@ Dokumen ini menjelaskan model AI yang dibundel di aplikasi FlorNeo. Isinya menca
 
 | Komponen | Nilai saat ini | Lokasi |
 | --- | --- | --- |
-| Versi model | `v2.1` | `IdentificationConfig.modelVersion` |
-| Arsitektur | MobileNetV3-Large (torchvision), lapisan akhir diganti `Linear(…, 75)` | `assets/export_model.py` |
-| Pembungkus skala | `FixedLogitScaleModel`, logit dikali `0.3` di dalam graph | `assets/export_model.py`, `identifier/services.py` (server) |
+| Versi model | `v3.0` | `IdentificationConfig.modelVersion` |
+| Arsitektur | MobileNetV4 Hybrid Large (`timm`: `mobilenetv4_hybrid_large`), dilatih dengan *triplet loss*, kepala 75 kelas | `assets/export_model_mnv4.py` |
+| Pembungkus skala | `FixedLogitScaleModel`, logit dikali `0.2` di dalam graph | `assets/export_model_mnv4.py`, `identifier/services.py` (server) |
+| Ambang penerimaan | `0,7`, sama dengan `best_threshold` portal | `IdentificationConfig.acceptanceThreshold` |
 | Jumlah kelas | 75 spesies flora | `IdentificationConfig.classCount`, `assets/class_names.txt` |
 | Ukuran input | 224 × 224 piksel, RGB | `IdentificationConfig.inputSize` |
 | Normalisasi | Mean/std ImageNet bawaan `pytorch_lite` (0,485/0,456/0,406 dan 0,229/0,224/0,225) | `FloraClassifier` |
-| Format aset | PyTorch Lite Interpreter (`.ptl`), hasil `torch.jit.trace` + `optimize_for_mobile` | `assets/model_flora.ptl` |
-| Ukuran aset | ±17,8 MB | `assets/model_flora.ptl` |
-| Checkpoint asal | `MobileNetv3_FixedScale_0.3.pth` (±17,4 MB) | repo server, `apps/identifier/` |
+| Format aset | PyTorch Lite Interpreter (`.ptl`, bytecode v8), hasil `torch.jit.trace`. *Attention* diekspor sebagai `matmul` + `softmax` biasa (`TIMM_FUSED_ATTN=0`). | `assets/model_flora.ptl` |
+| Ukuran aset | ±148 MB (bobot float32, belum dikuantisasi) | `assets/model_flora.ptl` |
+| Checkpoint asal | `MobileNetV4_FixedScale_0.2_TripletLoss.pth` (±440 MB, berisi juga *optimizer state*), lewat Git LFS | repo server, `apps/identifier/` |
+| Metrik validasi (dari checkpoint) | akurasi 98,57%, F1 makro 98,55%, AUROC *open-set* 98,91% | `best_validation` di checkpoint |
 | Pustaka inferensi | `pytorch_lite` ^4.3.2 | `pubspec.yaml` |
-| Aset terakhir diperbarui | 4 November 2026 (commit `16ba628`) | riwayat git `assets/` |
+| Aset terakhir diperbarui | 8 Desember 2026 (model portal commit `9b145bb`) | riwayat git `assets/` |
 
-**Catatan kuantisasi.** Skrip `export_model.py` belum melakukan kuantisasi (misalnya int8). `optimize_for_mobile` hanya menggabungkan operasi dan menyiapkan graph untuk perangkat mobile. Ukuran aset (±17,8 MB) sebanding dengan checkpoint asal, sehingga bobot model masih dalam presisi penuh. Bila skripsi menyebut model "terkuantisasi", bagian itu perlu disesuaikan atau kuantisasi ditambahkan pada iterasi berikutnya (lihat bagian 6).
+**Catatan kuantisasi.** Skrip ekspor belum melakukan kuantisasi (misalnya int8). Ukuran aset (±148 MB) sebanding dengan bobot model di checkpoint, sehingga bobot model masih dalam presisi penuh. Ukuran ini menambah ukuran APK sekitar 130 MB dibanding model v2.1. Bila skripsi menyebut model "terkuantisasi", bagian itu perlu disesuaikan atau kuantisasi ditambahkan pada iterasi berikutnya (lihat bagian 6).
 
 ## 2. Alur inferensi di aplikasi
 
@@ -31,18 +33,21 @@ Dokumen ini menjelaskan model AI yang dibundel di aplikasi FlorNeo. Isinya menca
 
 | Probabilitas tertinggi (p) | Tampilan | Laporan yang tersedia |
 | --- | --- | --- |
-| p < 0,45 (`confidenceThreshold`) | "Tidak dapat diidentifikasi" | Laporan flora tidak dikenali (setelah konfirmasi) |
-| 0,45 ≤ p < 0,99299 | Hasil kandidat | Laporan flora tidak dikenali, atau laporan berbasis spesies bila metadata server terverifikasi |
-| p ≥ 0,99299 (`acceptanceThreshold`) dan metadata terverifikasi | Hasil terverifikasi | Temuan endemik (dengan koordinat) atau flora generik (dataset) |
+| p < 0,7 (`acceptanceThreshold`) | "Tidak dapat diidentifikasi" | Laporan flora tidak dikenali (setelah konfirmasi) |
+| p ≥ 0,7, metadata server belum terverifikasi | Hasil kandidat | Laporan flora tidak dikenali |
+| p ≥ 0,7 dan metadata terverifikasi | Hasil terverifikasi | Temuan endemik (dengan koordinat) atau flora generik (dataset) |
+
+Sejak v3.0 aplikasi hanya memakai **satu ambang**, sama dengan portal. `confidenceThreshold` selalu bernilai sama dengan `acceptanceThreshold`.
 
 5. Metadata spesies (nama, status endemik, IUCN) diambil dari server lewat `GET species/lookup/?ai_key=`. Skor model yang tinggi saja **tidak** cukup untuk menyatakan identifikasi final. `isVerified` hanya benar bila server mengembalikan spesies Plantae dengan `is_verified`.
 
-Ambang `0,9929907321929932` sama dengan `best_threshold` di `apps/identifier/services.py` server. Ambang ini bisa diubah tanpa mengubah kode lewat `--dart-define=FLORA_ACCEPTANCE_THRESHOLD=...`.
+Ambang `0,7` sama dengan `best_threshold` di `apps/identifier/services.py` server untuk model MobileNetV4. Ambang ini tidak berlaku untuk model lain: ambang dan model harus selalu diganti berpasangan. Ambang ini bisa diubah tanpa mengubah kode lewat `--dart-define=FLORA_ACCEPTANCE_THRESHOLD=...`.
 
 ## 3. Keterbatasan yang sudah diketahui
 
-- **Kelas tertutup (closed-set).** Model hanya mengenal 75 kelas. Foto apa pun, termasuk makanan, benda, atau manusia, tetap dipetakan ke salah satu kelas itu. Skala logit 0,3 dan ambang penerimaan yang tinggi dipakai untuk menekan hasil keliru, tetapi belum menghilangkannya.
-- **Ambang penerimaan sangat ketat.** Dengan ambang 0,99299, banyak foto flora yang sebenarnya benar hanya masuk tingkat "kandidat". Hal ini disengaja agar data di peta tetap terjaga, tetapi menurunkan jumlah hasil terverifikasi.
+- **Kelas tertutup (closed-set).** Model hanya mengenal 75 kelas. Foto apa pun, termasuk makanan, benda, atau manusia, tetap dipetakan ke salah satu kelas itu. Model v3.0 dilatih dengan *triplet loss* dan skala logit 0,2 agar gambar di luar 75 kelas mendapat skor rendah, tetapi penolakan ini belum sempurna.
+- **Model besar.** MobileNetV4 Hybrid Large jauh lebih berat daripada MobileNetV3. Ukuran APK naik dan waktu inferensi di HP kelas menengah perlu diukur (bagian 7).
+- **Urutan kelas checkpoint berbeda dengan `class_names.txt`.** Checkpoint MobileNetV4 menyimpan 75 kelas dengan urutan berbeda untuk enam kelas *Shorea* (ai_key 58–63), karena diurutkan dengan huruf besar dan kecil dibedakan, dan dua nama ditulis lain ("Shorea Agami", "Shorea Ovalis"). Skrip ekspor menyusun ulang lapisan klasifikasi agar keluaran `.ptl` mengikuti urutan `assets/class_names.txt`. Portal masih membaca `class_names.txt` dengan urutan lama, sehingga label keenam kelas itu di portal perlu dicek oleh developer portal.
 - **Pemetaan `ai_key` di server belum lengkap.** Laporan berbasis spesies hanya berjalan bila `Species.ai_key` di server terisi dan spesiesnya `is_verified`. Perintah `assign_model_ai_keys` membantu mengisi pemetaan ini.
 - **Status endemik lokal belum lengkap.** Semua 75 entri di `assets/species_labels.json` masih bertipe `Native`. Status endemik yang dipakai aplikasi berasal dari server, bukan dari aset lokal.
 - **Versi model ditulis manual.** `modelVersion` tidak dibaca dari berkas model, sehingga harus diperbarui setiap kali aset diganti.
@@ -75,11 +80,14 @@ Setiap laporan menyimpan `model_version` dan `ai_key`. Dengan begitu, data lama 
 Ikuti urutan ini setiap kali model baru siap. Langkah 5 dan 6 wajib dilakukan bersama, karena nomor kelas di aplikasi dan di server harus sama.
 
 1. **Latih dan evaluasi** model baru. Simpan checkpoint `.pth` beserta urutan kelasnya.
-2. **Ekspor ke `.ptl`** dengan pembungkus skala:
+2. **Ekspor ke `.ptl`** dengan pembungkus skala (skala dibaca dari checkpoint):
    ```bash
-   python assets/export_model.py --checkpoint path/ke/model.pth \
-       --output assets/model_flora.ptl --num-classes 75 --scale 0.3
+   pip install torch torchvision timm
+   python assets/export_model_mnv4.py \
+       --checkpoint path/ke/MobileNetV4_FixedScale_0.2_TripletLoss.pth \
+       --class-names assets/class_names.txt --output assets/model_flora.ptl
    ```
+   Skrip mencocokkan urutan kelas checkpoint dengan `class_names.txt`, lalu memastikan keluaran `.ptl` sama dengan model asli. `assets/export_model.py` hanya untuk model lama MobileNetV3 (v2.1).
    Jangan mengekspor tanpa `FixedLogitScaleModel`. Tanpa skala, hampir semua gambar mendapat skor mendekati 1,0.
 3. **Perbarui label** di `assets/class_names.txt`, satu nama per baris, dengan urutan **sama persis** dengan keluaran model.
 4. **Perbarui `assets/species_labels.json`** dengan `ai_key` 0 sampai N−1 sesuai urutan baris `class_names.txt`.
@@ -114,15 +122,15 @@ Ikuti urutan ini setiap kali model baru siap. Langkah 5 dan 6 wajib dilakukan be
 
 Isi tabel ini setiap kali model atau ambang berubah.
 
-| Metrik | Cara mengukur | v2.1 |
-| --- | --- | --- |
-| Akurasi top-1 pada data uji (sebelum ekspor) | Evaluasi checkpoint `.pth` | _belum dicatat_ |
-| Akurasi top-1 setelah ekspor `.ptl` | Jalankan data uji yang sama lewat aset `.ptl` | _belum dicatat_ |
-| Akurasi top-5 | Seperti di atas | _belum dicatat_ |
-| Tingkat penolakan foto non-flora | Persentase foto non-flora dengan p < 0,99299 | _belum dicatat_ |
-| Waktu inferensi rata-rata | Selisih waktu di log `FloraClassifier`, 20 foto, per perangkat | _belum dicatat_ |
-| Ukuran APK release | `flutter build apk --release` (dan `--split-per-abi`) | _belum dicatat_ |
-| Ukuran aset model | Ukuran `model_flora.ptl` | ±17,8 MB |
+| Metrik | Cara mengukur | v2.1 | v3.0 |
+| --- | --- | --- | --- |
+| Akurasi top-1 pada data uji (sebelum ekspor) | Evaluasi checkpoint `.pth` | _belum dicatat_ | 98,57% (validasi, dari checkpoint) |
+| Akurasi top-1 setelah ekspor `.ptl` | Jalankan data uji yang sama lewat aset `.ptl` | _belum dicatat_ | _belum dicatat_ (keluaran `.ptl` identik dengan model asli pada uji ekspor) |
+| Akurasi top-5 | Seperti di atas | _belum dicatat_ | _belum dicatat_ |
+| Tingkat penolakan foto non-flora | Persentase foto non-flora di bawah ambang | _belum dicatat_ | _belum dicatat_ (AUROC *open-set* validasi 98,91%) |
+| Waktu inferensi rata-rata | Selisih waktu di log `FloraClassifier`, 20 foto, per perangkat | _belum dicatat_ | _belum dicatat_ |
+| Ukuran APK release | `flutter build apk --release` (dan `--split-per-abi`) | _belum dicatat_ | _belum dicatat_ |
+| Ukuran aset model | Ukuran `model_flora.ptl` | ±17,8 MB | ±148 MB |
 
 Catat juga perangkat uji (merek, tipe, versi Android, RAM), misalnya Infinix X6880.
 
@@ -131,3 +139,4 @@ Catat juga perangkat uji (merek, tipe, versi Android, RAM), misalnya Infinix X68
 | Versi | Tanggal aset | Perubahan utama |
 | --- | --- | --- |
 | v2.1 | 4 Nov 2026 | Ekspor ulang dengan `FixedLogitScaleModel` (skala 0,3) dan ambang penerimaan disamakan dengan portal (0,99299). |
+| v3.0 | 8 Des 2026 | Model diganti ke MobileNetV4 Hybrid Large (*triplet loss*, skala 0,2) mengikuti portal. Ambang tunggal 0,7 sama dengan portal. Urutan kelas checkpoint disesuaikan ke `class_names.txt`. |

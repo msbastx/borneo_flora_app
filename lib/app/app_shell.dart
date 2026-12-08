@@ -34,6 +34,11 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   static const int _homeTab = 0;
   static const int _identTab = 1;
+  static const int _catalogTab = 2;
+  static const int _mapTab = 3;
+
+  final GlobalKey<PortalWebViewTabState> _catalogKey = GlobalKey<PortalWebViewTabState>();
+  final GlobalKey<PortalWebViewTabState> _mapKey = GlobalKey<PortalWebViewTabState>();
 
   final IdentificationController _ident = IdentificationController();
   final ReportQueueRepository _reportQueue = ReportQueueRepository.instance;
@@ -52,6 +57,10 @@ class _AppShellState extends State<AppShell> {
     // Notifikasi setiap kali satu putaran pengiriman antrean selesai.
     _queueResultSub = _reportQueue.results.listen(_announceQueueResult);
     _reports.load();
+
+    // Model dimuat sekali saat aplikasi dibuka, bukan saat tab Identifikasi
+    // dibuka, supaya kamera langsung siap dipakai.
+    _ident.loadModel();
 
     // Coba kirim antrean laporan yang masih PENDING saat aplikasi baru dibuka
     _processQueueSafely();
@@ -127,14 +136,19 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _goTo(int index) {
-    // Model baru dimuat saat tab Identifikasi pertama kali dibuka.
+    // Pengaman bila pemuatan awal gagal: coba lagi saat tab dibuka.
     if (index == _identTab) _ident.loadModel();
     setState(() => _index = index);
   }
 
+  /// Tombol Kamera dan Galeri di Home selalu memulai identifikasi baru,
+  /// bukan menampilkan hasil sebelumnya.
   void _openIdentification(IdentificationSource source) {
-    _ident.setSource(source);
+    _ident.reset();
     _goTo(_identTab);
+    if (source == IdentificationSource.gallery) {
+      _ident.identifyFromGallery();
+    }
   }
 
   Future<void> _openProfile() => Navigator.of(context).push(
@@ -143,13 +157,20 @@ class _AppShellState extends State<AppShell> {
         ),
       );
 
-  /// Tombol Kembali: tutup hasil dulu, lalu pulang ke tab Home.
-  void _handleBack() {
+  /// Tombol Kembali: tutup hasil atau mundur di halaman portal dulu, lalu
+  /// pulang ke tab Home.
+  Future<void> _handleBack() async {
     if (_index == _identTab && _ident.showsResult) {
       _ident.reset();
-    } else {
-      _goTo(_homeTab);
+      return;
     }
+    final GlobalKey<PortalWebViewTabState>? web = switch (_index) {
+      _catalogTab => _catalogKey,
+      _mapTab => _mapKey,
+      _ => null,
+    };
+    if (web != null && (await web.currentState?.handleBack() ?? false)) return;
+    if (mounted) _goTo(_homeTab);
   }
 
   @override
@@ -161,7 +182,8 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.base200,
-        extendBody: true,
+        // Navbar menempel di bawah, isi tab berakhir tepat di atasnya.
+        extendBody: false,
         body: IndexedStack(
           index: _index,
           children: [
@@ -172,19 +194,24 @@ class _AppShellState extends State<AppShell> {
                   _openIdentification(IdentificationSource.camera),
               onOpenGallery: () =>
                   _openIdentification(IdentificationSource.gallery),
-              onOpenCatalog: () => _goTo(2),
-              onOpenMap: () => _goTo(3),
+              onOpenCatalog: () => _goTo(_catalogTab),
+              onOpenMap: () => _goTo(_mapTab),
               onOpenProfile: _openProfile,
               onOpenGuide: () => openCaptureGuide(context),
             ),
-            IdentificationScreen(controller: _ident),
+            IdentificationScreen(
+              controller: _ident,
+              isActive: _index == _identTab,
+            ),
             // Tab 2: INDEKS, katalog spesies dari portal.
-            const PortalWebViewTab(
+            PortalWebViewTab(
+              key: _catalogKey,
               title: 'Katalog Spesies Portal',
               url: ReportConfig.catalogWebViewUrl,
             ),
             // Tab 3: PETA DISTRIBUSI (WebView langsung ke /gis/map/species/)
-            const PortalWebViewTab(
+            PortalWebViewTab(
+              key: _mapKey,
               title: 'Peta Sebaran Spesies Kalimantan',
               url: ReportConfig.mapDistributionWebViewUrl,
             ),

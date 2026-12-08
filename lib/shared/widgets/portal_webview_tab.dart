@@ -5,29 +5,31 @@ import '../../core/theme/app_theme.dart';
 
 /// Aplikasi memakai halaman katalog/peta yang sudah disediakan server Django.
 /// URL diinjeksikan melalui ReportConfig agar lokal dan production bisa diganti.
+///
+/// Mode tab (tanpa [onBack]): halaman portal memenuhi seluruh area di atas
+/// navbar, tanpa baris judul tambahan. Mode layar tersendiri (dengan
+/// [onBack]): ada baris judul dengan tombol kembali dan muat ulang.
 class PortalWebViewTab extends StatefulWidget {
   const PortalWebViewTab({
     super.key,
     required this.title,
     required this.url,
     this.onBack,
-    this.reserveNavbarSpace = true,
   });
 
   final String title;
   final String url;
 
-  /// Bila diisi, ikon di kiri judul menjadi tombol kembali (layar tersendiri).
+  /// Bila diisi, layar memiliki baris judul dengan tombol kembali.
   final VoidCallback? onBack;
 
-  /// Sisakan ruang untuk navbar mengambang di bawah (mode tab).
-  final bool reserveNavbarSpace;
-
   @override
-  State<PortalWebViewTab> createState() => _PortalWebViewTabState();
+  State<PortalWebViewTab> createState() => PortalWebViewTabState();
 }
 
-class _PortalWebViewTabState extends State<PortalWebViewTab> {
+class PortalWebViewTabState extends State<PortalWebViewTab> {
+  static const Color _background = Color(0xFFF2EFE8);
+
   late final WebViewController _controller;
   bool _isLoading = true;
   String? _errorMessage;
@@ -37,7 +39,7 @@ class _PortalWebViewTabState extends State<PortalWebViewTab> {
     super.initState();
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFFF2EFE8))
+      ..setBackgroundColor(_background)
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (_) {
@@ -71,138 +73,146 @@ class _PortalWebViewTabState extends State<PortalWebViewTab> {
     _controller.loadRequest(Uri.parse(widget.url));
   }
 
+  /// Tombol Kembali Android: mundur di riwayat halaman portal dulu.
+  /// Mengembalikan false bila sudah di halaman pertama.
+  Future<bool> handleBack() async {
+    if (_errorMessage == null && await _controller.canGoBack()) {
+      await _controller.goBack();
+      return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Color background = const Color(0xFFF2EFE8);
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: background,
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.darkGreen.withValues(alpha: 0.12),
-                ),
-              ),
-            ),
-            child: Row(
-              children: [
-                if (widget.onBack != null)
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.darkGreen),
-                    onPressed: widget.onBack,
-                    tooltip: 'Kembali',
-                    visualDensity: VisualDensity.compact,
-                  )
-                else
-                  const Icon(Icons.public, size: 18, color: AppColors.darkGreen),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.darkGreen,
-                      fontSize: 14,
-                    ),
+    final Widget content = Stack(
+      children: [
+        if (_errorMessage != null)
+          _ErrorView(onRetry: _reload)
+        else
+          WebViewWidget(controller: _controller),
+        if (_isLoading)
+          const LinearProgressIndicator(
+            minHeight: 3,
+            color: AppColors.primary,
+            backgroundColor: Color(0xFFDADFD4),
+          ),
+      ],
+    );
+
+    return ColoredBox(
+      color: _background,
+      child: SafeArea(
+        bottom: false,
+        child: widget.onBack == null
+            ? content
+            : Column(
+                children: [
+                  _TitleBar(
+                    title: widget.title,
+                    onBack: widget.onBack!,
+                    onReload: _reload,
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.refresh, size: 20, color: AppColors.darkGreen),
-                  onPressed: _reload,
-                  tooltip: 'Muat ulang',
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
+                  Expanded(child: content),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _TitleBar extends StatelessWidget {
+  const _TitleBar({required this.title, required this.onBack, required this.onReload});
+
+  final String title;
+  final VoidCallback onBack;
+  final VoidCallback onReload;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppColors.darkGreen.withValues(alpha: 0.12)),
+        ),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.darkGreen),
+            onPressed: onBack,
+            tooltip: 'Kembali',
           ),
           Expanded(
-            child: Stack(
-              children: [
-                if (_errorMessage != null)
-                  ColoredBox(
-                    color: background,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.wifi_off_rounded,
-                              size: 48,
-                              color: AppColors.darkGreen,
-                            ),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'Gagal memuat halaman portal',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Periksa Docker/server dan alamat jaringan perangkat.\n${widget.url}',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.darkGreen.withValues(alpha: 0.75),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _errorMessage!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.darkGreen.withValues(alpha: 0.65),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.darkGreen,
-                                foregroundColor: background,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              onPressed: _reload,
-                              icon: const Icon(Icons.refresh, size: 18),
-                              label: const Text('Coba lagi'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  WebViewWidget(controller: _controller),
-                if (_isLoading)
-                  const LinearProgressIndicator(
-                    minHeight: 3,
-                    color: AppColors.darkGreen,
-                    backgroundColor: Color(0xFFDADFD4),
-                  ),
-              ],
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkGreen,
+                fontSize: 15,
+              ),
             ),
           ),
-          // Ruang agar konten bawah tidak tertutup floating navbar.
-          SizedBox(
-            height: MediaQuery.paddingOf(context).bottom +
-                (widget.reserveNavbarSpace ? 76 : 0),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: AppColors.darkGreen),
+            onPressed: onReload,
+            tooltip: 'Muat ulang',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, size: 48, color: AppColors.darkGreen),
+            const SizedBox(height: 12),
+            const Text(
+              'Halaman portal belum dapat dimuat',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: AppColors.darkGreen,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Periksa koneksi internet, lalu coba lagi.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.darkGreen.withValues(alpha: 0.75),
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Coba lagi'),
+            ),
+          ],
+        ),
       ),
     );
   }

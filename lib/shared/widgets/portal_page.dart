@@ -16,7 +16,6 @@ Future<void> openPortalPage(
           title: title,
           url: url,
           onBack: () => Navigator.of(ctx).maybePop(),
-          reserveNavbarSpace: false,
         ),
       ),
     ),

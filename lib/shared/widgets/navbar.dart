@@ -32,24 +32,19 @@ class Navbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.base300),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
+    // Navbar menempel di bawah (tidak melayang), jadi isi tab tidak pernah
+    // tertutup dan tidak perlu menyisakan ruang kosong untuknya.
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        border: const Border(top: BorderSide(color: AppColors.base300)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 4),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+          child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             for (int i = 0; i < destinations.length; i++)
@@ -59,6 +54,7 @@ class Navbar extends StatelessWidget {
                 onTap: () => onTap(i),
               ),
           ],
+        ),
         ),
       ),
     );
@@ -90,7 +86,7 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: isActive ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(14),

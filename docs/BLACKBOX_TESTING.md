@@ -48,6 +48,10 @@ API-02 sengaja dinyatakan **Gagal** bila belum ada satu pun `ai_key` 0–74 yang
    ```powershell
    adb uninstall biodiversitas.florneo
    ```
+   Setelah build debug terpasang (jalankan tes sekali), berikan izin kamera lebih dulu. Layar identifikasi memakai kamera realtime asli, dan pop-up izin Android tidak bisa diketuk oleh tes:
+   ```powershell
+   adb shell pm grant biodiversitas.florneo android.permission.CAMERA
+   ```
 3. Opsional, untuk menguji UC-01 dengan foto asli dan UC-04: siapkan dua foto.
    - `flora.jpg`: foto jelas salah satu dari 75 spesies model.
    - `endemik.jpg`: foto spesies endemik yang di server sudah memiliki `ai_key`, bertipe Endemic, dan `is_verified`.
@@ -87,7 +91,7 @@ Tes mengetuk layar seperti pengguna. Hanya tiga sumber data perangkat keras yang
 
 | Asli | Pengganti dalam tes |
 | --- | --- |
-| Galeri/kamera | Berkas gambar yang disiapkan tes (gambar sintetis bukan flora, atau `flora.jpg` dan `endemik.jpg`) |
+| Galeri | Berkas gambar yang disiapkan tes (gambar sintetis bukan flora, atau `flora.jpg` dan `endemik.jpg`), dipilih lewat tombol "Buka galeri". Kamera realtime tetap asli dan hanya dicek tampil. |
 | GPS | Koordinat tetap −1,2719931; 116,875778 (Kota Balikpapan) |
 | Status jaringan | Bisa dimatikan dan dinyalakan untuk menguji antrean offline. Permintaan HTTP tetap memakai internet asli. |
 
@@ -101,17 +105,17 @@ Model AI, SQLite, REST API, dan WebView berjalan asli.
 | APP-02 | UC-02 | Membaca panduan sampai langkah terakhir |
 | APP-03 | UC-02 A2 | Mencentang "Jangan tampilkan panduan ini lagi", penanda tersimpan |
 | APP-04 | Profil | Validasi email, lalu profil pelapor tersimpan |
-| APP-05 | UC-02 | Membuka panduan dari menu, pilihan tetap tercentang |
+| APP-05 | UC-02 | Membuka panduan dari tombol Panduan di beranda, pilihan tetap tercentang |
 | APP-06 | UC-08 A1 | Riwayat kosong |
-| APP-07 | UC-06 | Pencarian di indeks flora lokal |
-| APP-08 | UC-05 A1 | Pencarian tanpa hasil |
-| APP-09 | UC-01 | Model dimuat (waktu muat dicatat) |
+| APP-07 | UC-06 | Membuka katalog portal dari dashboard beranda |
+| APP-08 | Profil | Membuka profil dari sapaan di dashboard |
+| APP-09 | UC-01 | Model sudah dimuat sejak aplikasi dibuka, layar kamera siap (waktu tunggu dicatat) |
 | APP-10 | UC-01 | Batal memilih gambar |
 | APP-11 | UC-01 A3 | Gambar bukan flora tidak dinyatakan terverifikasi (waktu inferensi dicatat) |
 | APP-12 | UC-03 A1 | Menolak mengirim citra |
 | APP-13 | UC-03 A2 | Kirim saat offline, laporan masuk antrean |
-| APP-14 | UC-03 A2 | Status "Menunggu jaringan" |
-| APP-15 | UC-03 A3 | Terkirim otomatis saat jaringan kembali |
+| APP-14 | UC-03 A2 | Status "Menunggu dikirim" |
+| APP-15 | UC-03 A3 | Terkirim otomatis saat jaringan kembali, status "Terkirim" |
 | APP-16 | UC-01 | Identifikasi foto flora asli |
 | APP-17 | UC-04 | Kirim temuan endemik |
 | APP-18 | UC-08 | Daftar dan detail riwayat |
@@ -124,10 +128,11 @@ Bila sebuah skenario gagal, skenario berikutnya tetap berjalan, dan status setia
 ### Yang tetap diuji manual
 
 Bagian berikut tidak bisa diotomatiskan tanpa mengubah aplikasi atau menguasai HP:
-- UC-01 A1: izin kamera/penyimpanan ditolak.
+- UC-01 A1: izin kamera ditolak. Pastikan muncul pesan izin kamera beserta tombol "Coba lagi" dan "Buka pengaturan", dan tombol "Buka galeri" tetap bisa dipakai.
+- UC-01 dengan kamera: tekan tombol bulat, foto langsung diidentifikasi, dan (bila diaktifkan di Profil) tersimpan di album FlorNeo di galeri HP.
 - UC-01 A2: format gambar rusak.
 - UC-01 A5: model gagal dimuat.
-- UC-06 A1, UC-07 A1, dan UC-07 A2: koneksi mati saat WebView dibuka. Matikan Wi-Fi dan data seluler, lalu pastikan muncul "Gagal memuat halaman portal" dan tombol "Coba lagi".
+- UC-06 A1, UC-07 A1, dan UC-07 A2: koneksi mati saat WebView dibuka. Matikan Wi-Fi dan data seluler, lalu pastikan muncul "Halaman portal belum dapat dimuat" dan tombol "Coba lagi".
 - UC-07 langkah 4–7: penanda di peta, warna endemik dan non-endemik, geser dan perbesar, serta ringkasan spesies. Isi halaman WebView tidak bisa dibaca tes Flutter.
 
 ## 3. Menghapus data uji di server

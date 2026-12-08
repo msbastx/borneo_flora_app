@@ -196,7 +196,7 @@ class ReportFlow {
   ///
   /// Tidak menampilkan popup. Hanya berjalan bila pengguna mengizinkan
   /// pengiriman otomatis, dan hanya sekali untuk satu hasil identifikasi.
-  /// Koordinat ikut dikirim bila izin lokasi sudah pernah diberikan.
+  /// Dikirim tanpa koordinat, karena pengguna tidak sedang ditanya soal lokasi.
   Future<bool> autoSubmitSighting(ReportSource source) async {
     final ReporterProfile profile = await AppPrefs.reporterProfile();
     if (!profile.datasetConsent) return false;
@@ -244,7 +244,9 @@ class ReportFlow {
     }
     if (!await File(source.imagePath).exists()) return false;
 
-    final coords = await tryGetLocation(prompt: promptLocation);
+    // Lokasi hanya diminta saat pengguna sendiri menekan tombol kirim.
+    // Kiriman otomatis tidak pernah membaca GPS diam-diam.
+    final coords = promptLocation ? await tryGetLocation() : null;
     return _enqueueAndSend(
         ReportQueueItem(
           id: generateUuidV4(),

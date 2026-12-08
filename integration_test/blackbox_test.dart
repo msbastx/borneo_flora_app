@@ -2,7 +2,8 @@
 //
 // Tes ini mengetuk layar seperti pengguna sungguhan. Yang diganti hanya sumber
 // data dari perangkat keras:
-// - galeri/kamera → berkas gambar yang disiapkan tes,
+// - galeri → berkas gambar yang disiapkan tes (kamera realtime tetap asli,
+//   jadi izin kamera harus diberikan sebelum tes, lihat docs/BLACKBOX_TESTING.md),
 // - GPS → koordinat tetap di Kota Balikpapan,
 // - status jaringan → bisa dimatikan/dinyalakan untuk menguji antrean offline.
 //
@@ -30,10 +31,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:untitled/core/ui/app_messenger.dart';
 import 'package:untitled/features/history/widgets/history_tile.dart';
+import 'package:untitled/features/report/widgets/report_status_parts.dart';
+import 'package:untitled/shared/widgets/portal_webview_tab.dart';
 import 'package:untitled/main.dart' show FloraApp;
 
 import 'support/blackbox_log.dart';
 import 'support/fakes.dart';
+
+/// Teks yang hanya ada di dashboard beranda, penanda sudah kembali ke Home.
+const String homeMarker = 'Identifikasi flora';
+
+/// Teks di bagian atas layar kamera identifikasi.
+const String captureMarker = 'IDENTIFIKASI FLORA';
 
 const String reporterName = '[BBT] Blackbox Test';
 const String reporterEmail = 'blackbox.test@example.com';
@@ -192,20 +201,21 @@ Future<void> _runScenarios({
   await log.step(
     code: 'APP-05',
     useCase: 'UC-02',
-    scenario: 'Membuka panduan lagi dari menu beranda',
-    testData: 'Menu → Panduan penggunaan → LEWATI',
+    scenario: 'Membuka panduan lagi dari beranda',
+    testData: 'Tombol Panduan (?) → LEWATI',
     expected:
-        'Panduan terbuka dari menu, pilihan "jangan tampilkan lagi" tetap tercentang, '
+        'Panduan terbuka dari beranda, pilihan "jangan tampilkan lagi" tetap tercentang, '
         'dan bisa ditutup kembali ke beranda',
     body: () async {
-      await ui.openHomeMenu('Panduan penggunaan');
+      await ui.goTab('HOME');
+      await ui.tap(find.byTooltip('Panduan'));
       await ui.waitFor(find.textContaining('PANDUAN ·'));
       final Checkbox option = ui.tester.widget<Checkbox>(find.byType(Checkbox));
       if (option.value != true) {
         throw StepFailed('Pilihan "jangan tampilkan lagi" tidak tercentang.');
       }
       await ui.tap(find.text('LEWATI'));
-      await ui.waitFor(find.text('Jantung Borneo'));
+      await ui.waitFor(find.text(homeMarker));
       return 'Panduan terbuka dengan pilihan tetap tercentang, lalu kembali ke beranda.';
     },
   );
@@ -218,54 +228,45 @@ Future<void> _runScenarios({
     testData: 'Riwayat kosong',
     expected: 'Muncul pesan "Belum ada riwayat"',
     body: () async {
-      await ui.openHomeMenu('Riwayat identifikasi');
+      await ui.openHomeShortcut('Riwayat');
       await ui.waitFor(find.text('Belum ada riwayat'));
       await ui.popRoute();
-      await ui.waitFor(find.text('Jantung Borneo'));
+      await ui.waitFor(find.text(homeMarker));
       return 'Pesan "Belum ada riwayat" tampil.';
     },
   );
 
-  // ------------------------------------------------------------ UC-06 (lokal)
+  // ------------------------------------------------------------ Dashboard
   await log.step(
     code: 'APP-07',
     useCase: 'UC-06',
-    scenario: 'Mencari spesies di indeks flora lokal',
-    testData: 'Kata kunci "Acalypha"',
-    expected: 'Daftar menampilkan spesies yang cocok beserta nama ilmiah',
+    scenario: 'Membuka katalog portal dari dashboard beranda',
+    testData: 'Kartu "Jelajahi katalog portal"',
+    expected: 'Tab INDEKS terbuka dan memuat katalog spesies portal',
     body: () async {
-      await ui.tap(find.textContaining('Cari & lihat semua'));
-      await ui.waitFor(find.text('Indeks Flora'));
-      await ui.enter(find.byType(TextField), 'Acalypha');
-      await ui.settle(const Duration(milliseconds: 600));
-      if (find.text('0 hasil').evaluate().isNotEmpty) {
-        throw StepFailed('Pencarian "Acalypha" tidak menemukan hasil.');
-      }
-      // Kolom pencarian juga berisi "Acalypha", jadi yang diperiksa jumlah hasil.
-      await ui.waitFor(find.textContaining(RegExp(r'^[1-9][0-9]* hasil$')));
-      return 'Spesies Acalypha tampil di daftar.';
+      await ui.goTab('HOME');
+      await ui.tap(find.text('Jelajahi katalog portal'));
+      await ui.waitFor(find.byType(PortalWebViewTab));
+      await ui.goTab('HOME');
+      await ui.waitFor(find.text(homeMarker));
+      return 'Katalog portal terbuka dari dashboard.';
     },
   );
 
   await log.step(
     code: 'APP-08',
-    useCase: 'UC-05 A1',
-    scenario: 'Pencarian tanpa hasil',
-    testData: 'Kata kunci "zzzz-tidak-ada"',
-    expected: 'Muncul pesan data tidak ditemukan',
+    useCase: 'Profil',
+    scenario: 'Membuka profil dari sapaan di dashboard',
+    testData: 'Ketuk "Halo, ..." di beranda',
+    expected: 'Layar Profil menampilkan nama pelapor yang tersimpan',
     body: () async {
-      if (find.text('Indeks Flora').evaluate().isEmpty) {
-        throw StepSkipped(
-          'Layar indeks tidak terbuka pada langkah sebelumnya.',
-        );
-      }
-      await ui.enter(find.byType(TextField), 'zzzz-tidak-ada');
-      await ui.waitFor(
-        find.text('Tidak ada flora yang cocok dengan pencarian.'),
-      );
+      await ui.goTab('HOME');
+      await ui.tap(find.textContaining('Halo'));
+      await ui.waitFor(find.text('Profil'));
+      await ui.waitFor(find.text(reporterName));
       await ui.popRoute();
-      await ui.waitFor(find.text('Jantung Borneo'));
-      return 'Pesan "Tidak ada flora yang cocok dengan pencarian." tampil.';
+      await ui.waitFor(find.text(homeMarker));
+      return 'Profil tampil dengan nama "$reporterName".';
     },
   );
 
@@ -273,15 +274,15 @@ Future<void> _runScenarios({
   final bool modelReady = await log.step(
     code: 'APP-09',
     useCase: 'UC-01',
-    scenario: 'Membuka layar identifikasi dan memuat model',
-    testData: 'Tab IDENTIFIKASI, sumber GALERI',
-    expected: 'Model .ptl dimuat tanpa internet dan tombol ambil gambar aktif',
+    scenario: 'Model dimuat saat aplikasi dibuka, layar kamera siap dipakai',
+    testData: 'Tab IDENTIFIKASI (izin kamera sudah diberikan)',
+    expected: 'Model .ptl sudah dimuat tanpa internet dan kamera realtime tampil',
     body: () async {
       final Stopwatch watch = Stopwatch()..start();
       await ui.goTab('IDENTIFIKASI');
-      await ui.waitFor(find.text('Arahkan ke\ndaun atau bunga'));
+      await ui.waitFor(find.text(captureMarker));
       await ui.waitGone(
-        find.text('MEMUAT MODEL...'),
+        find.text('Memuat model AI...'),
         timeout: const Duration(seconds: 90),
       );
       if (find
@@ -290,7 +291,6 @@ Future<void> _runScenarios({
           .isNotEmpty) {
         throw StepFailed('Aplikasi menampilkan pesan model gagal dimuat.');
       }
-      await ui.tap(find.text('GALERI'));
       return 'Model siap dalam ${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} detik.';
     },
   );
@@ -309,7 +309,7 @@ Future<void> _runScenarios({
       if (ui.resultKey() != null) {
         throw StepFailed('Layar hasil muncul padahal tidak ada gambar.');
       }
-      await ui.waitFor(find.text('Arahkan ke\ndaun atau bunga'));
+      await ui.waitFor(find.text(captureMarker));
       return 'Tetap di layar pengambilan citra.';
     },
   );
@@ -383,15 +383,15 @@ Future<void> _runScenarios({
     code: 'APP-14',
     useCase: 'UC-03 A2',
     scenario: 'Memeriksa antrean laporan saat offline',
-    testData: 'Menu → Status laporan',
-    expected: 'Laporan flora tidak dikenali berstatus "Menunggu jaringan"',
+    testData: 'Pintasan Laporan di beranda',
+    expected: 'Laporan flora tidak dikenali berstatus "Menunggu dikirim"',
     body: () async {
       if (!queuedOffline) throw StepSkipped('Tidak ada laporan di antrean.');
-      await ui.openHomeMenu('Status laporan');
+      await ui.openHomeShortcut('Laporan');
       await ui.waitFor(find.text('Status Laporan'));
       await ui.waitFor(find.text('Laporan flora tidak dikenali'));
-      await ui.waitFor(find.text('Menunggu jaringan'));
-      return 'Laporan tampil dengan status "Menunggu jaringan".';
+      await ui.waitFor(find.text('Menunggu dikirim'));
+      return 'Laporan tampil dengan status "Menunggu dikirim".';
     },
   );
 
@@ -406,9 +406,15 @@ Future<void> _runScenarios({
       if (!queuedOffline) throw StepSkipped('Tidak ada laporan di antrean.');
       final Stopwatch watch = Stopwatch()..start();
       network.setOnline(true);
-      await ui.waitFor(
-        find.text('Terkirim'),
+      await ui.waitGone(
+        find.text('Menunggu dikirim'),
         timeout: const Duration(seconds: 90),
+      );
+      await ui.waitFor(
+        find.descendant(
+          of: find.byType(ReportStatusPill),
+          matching: find.text('Terkirim'),
+        ),
       );
       await ui.popRoute();
       return 'Laporan terkirim ke server dalam '
@@ -491,13 +497,13 @@ Future<void> _runScenarios({
     code: 'APP-18',
     useCase: 'UC-08',
     scenario: 'Melihat riwayat identifikasi',
-    testData: 'Menu → Riwayat identifikasi → pilih baris pertama',
+    testData: 'Pintasan Riwayat → pilih baris pertama',
     expected: 'Daftar riwayat berisi hasil sebelumnya dan detailnya menampilkan tingkat keyakinan',
     body: () async {
       if (syntheticTier == null) {
         throw StepSkipped('Belum ada identifikasi yang tersimpan.');
       }
-      await ui.openHomeMenu('Riwayat identifikasi');
+      await ui.openHomeShortcut('Riwayat');
       await ui.waitFor(find.byType(HistoryTile));
       final int count = find.byType(HistoryTile).evaluate().length;
       await ui.tap(find.byType(HistoryTile).first);
@@ -522,7 +528,7 @@ Future<void> _runScenarios({
       await ui.waitFor(find.text('NAMA ILMIAH'));
       await ui.popRoute();
       await ui.popRoute();
-      await ui.waitFor(find.text('Jantung Borneo'));
+      await ui.waitFor(find.text(homeMarker));
       return 'Tab ILMIAH menampilkan nama ilmiah.';
     },
   );
@@ -677,10 +683,10 @@ class _Ui {
     await tap(find.text(label));
   }
 
-  Future<void> openHomeMenu(String item) async {
+  /// Membuka pintasan dashboard beranda, contoh "Riwayat" atau "Laporan".
+  Future<void> openHomeShortcut(String label) async {
     await goTab('HOME');
-    await tap(find.byTooltip('Menu'));
-    await tap(find.text(item));
+    await tap(find.text(label));
   }
 
   /// Menutup layar teratas seperti tombol Kembali Android.
@@ -704,8 +710,8 @@ class _Ui {
     final int before = picker.calls;
     final DateTime end = DateTime.now().add(const Duration(seconds: 30));
     while (picker.calls == before && DateTime.now().isBefore(end)) {
-      // Tombol potret: ikon galeri yang terakhir (mode GALERI).
-      await tap(find.byIcon(Icons.photo_library_outlined).last);
+      // Tombol "Buka galeri" di kiri bawah layar kamera.
+      await tap(find.byTooltip('Buka galeri'));
       if (picker.calls == before) await settle(const Duration(seconds: 1));
     }
     if (picker.calls == before) {
@@ -740,7 +746,7 @@ class _Ui {
   Future<void> backToCapture() async {
     await goTab('IDENTIFIKASI');
     if (resultKey() != null) await popRoute();
-    await waitFor(find.text('Arahkan ke\ndaun atau bunga'));
+    await waitFor(find.text(captureMarker));
   }
 
   /// Membuka pop-up "Model belum bisa memastikan spesies ini" dari layar hasil.
@@ -775,10 +781,10 @@ class _Ui {
 
   Future<String> checkWebViewTab(String tab, String title) async {
     await goTab(tab);
-    await waitFor(find.text(title));
+    await waitFor(find.byType(PortalWebViewTab));
     await settle(const Duration(seconds: 12));
-    if (find.text('Gagal memuat halaman portal').evaluate().isNotEmpty) {
-      throw StepFailed('Muncul "Gagal memuat halaman portal".');
+    if (find.text('Halaman portal belum dapat dimuat').evaluate().isNotEmpty) {
+      throw StepFailed('Muncul "Halaman portal belum dapat dimuat".');
     }
     return 'Halaman "$title" dimuat tanpa pesan galat dalam 12 detik pengamatan.';
   }

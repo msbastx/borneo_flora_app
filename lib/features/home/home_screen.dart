@@ -118,7 +118,7 @@ class _FloraHomeScreenState extends State<FloraHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double bottomInset = MediaQuery.paddingOf(context).bottom + 96;
+    final double bottomInset = MediaQuery.paddingOf(context).bottom + 24;
     return ColoredBox(
       color: AppColors.base200,
       child: SafeArea(

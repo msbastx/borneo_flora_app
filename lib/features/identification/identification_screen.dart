@@ -12,10 +12,17 @@ import 'widgets/unidentified_result_view.dart';
 import 'widgets/result_view.dart';
 
 class IdentificationScreen extends StatelessWidget {
-  IdentificationScreen({super.key, required this.controller, ReportFlow? reports})
-      : _reports = reports ?? ReportFlow();
+  IdentificationScreen({
+    super.key,
+    required this.controller,
+    this.isActive = true,
+    ReportFlow? reports,
+  }) : _reports = reports ?? ReportFlow();
 
   final IdentificationController controller;
+
+  /// Tab Identifikasi sedang terlihat. Kamera hanya menyala saat true.
+  final bool isActive;
   final ReportFlow _reports;
 
   ReportSource? _sourceFor(IdentifiedFlora top) {
@@ -59,7 +66,7 @@ class IdentificationScreen extends StatelessWidget {
       context,
       source,
       reasonText: 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati '
-          'ambang kandidat ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(0)}%. '
+          'ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '
           'Bila ini memang flora, kirimkan fotonya agar kurator dapat meninjau dan '
           'menambahkannya ke dataset.',
     );
@@ -100,7 +107,7 @@ class IdentificationScreen extends StatelessWidget {
       final String reasonText = top.prediction.probability <
               IdentificationConfig.confidenceThreshold
           ? 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati '
-              'ambang kandidat ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(0)}%. '
+              'ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '
               'Gambar bisa saja bukan flora atau spesies belum dikenali dengan cukup kuat.'
           : 'Model memberi skor ${top.prediction.percentLabel} untuk ${top.prediction.label}, '
               'tetapi metadata kelas ini belum terverifikasi di katalog server. Skor tinggi '
@@ -188,6 +195,7 @@ class IdentificationScreen extends StatelessWidget {
                 : CaptureView(
                     key: const ValueKey('capture'),
                     controller: controller,
+                    isActive: isActive,
                   ),
           );
         },

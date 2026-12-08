@@ -102,7 +102,7 @@ class CandidateResultView extends StatelessWidget {
                 ),
               ),
               SliverToBoxAdapter(
-                child: SizedBox(height: inset.bottom + 96),
+                child: SizedBox(height: inset.bottom + 24),
               ),
             ],
           ),

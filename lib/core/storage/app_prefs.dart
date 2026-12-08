@@ -14,6 +14,7 @@ class AppPrefs {
   static const String _kReporterEmail = 'reporter_email';
   static const String _kReporterPhone = 'reporter_phone';
   static const String _kDatasetConsent = 'reporter_dataset_consent';
+  static const String _kSaveToGallery = 'save_capture_to_gallery';
 
   static Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -57,6 +58,15 @@ class AppPrefs {
     await prefs.setBool(_kDatasetConsent, p.datasetConsent);
     await prefs.setBool(_kProfileAsked, true);
   }
+
+  // ---- Kamera ----
+
+  /// true = foto dari kamera identifikasi juga disimpan ke galeri HP.
+  static Future<bool> saveCaptureToGallery() async =>
+      (await _prefs).getBool(_kSaveToGallery) ?? true;
+
+  static Future<void> setSaveCaptureToGallery(bool value) async =>
+      (await _prefs).setBool(_kSaveToGallery, value);
 
   // ---- Reset (untuk pengujian) ----
 

@@ -20,7 +20,7 @@ Future<ReporterProfile?> showReporterProfileDialog(
     barrierDismissible: !firstTime,
     builder: (_) => _ReporterProfileDialog(
       initial: firstTime && current.isEmpty
-          ? const ReporterProfile(datasetConsent: true)
+          ? const ReporterProfile(datasetConsent: false)
           : current,
       firstTime: firstTime,
     ),
@@ -86,8 +86,9 @@ class _ReporterProfileDialogState extends State<_ReporterProfileDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Nama dan kontak disertakan pada laporan yang Anda kirim, agar '
-                'kurator dapat menghubungi Anda bila perlu konfirmasi.',
+                'Semua isian opsional dan hanya tersimpan di HP ini. Nama dan '
+                'kontak disertakan pada laporan yang Anda kirim, agar kurator '
+                'dapat menghubungi Anda bila perlu konfirmasi.',
                 style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.mutedGrey),
               ),
               const SizedBox(height: 16),
@@ -139,8 +140,8 @@ class _ReporterProfileDialogState extends State<_ReporterProfileDialog> {
                 ),
                 subtitle: const Text(
                   'Foto hasil identifikasi dipakai sebagai dataset untuk melatih '
-                  'model. Foto flora tidak dikenali dan temuan endemik selalu '
-                  'meminta konfirmasi lebih dulu.',
+                  'model, dikirim tanpa lokasi. Foto flora tidak dikenali dan '
+                  'temuan endemik selalu meminta konfirmasi lebih dulu.',
                   style: TextStyle(fontSize: 12, height: 1.35),
                 ),
               ),

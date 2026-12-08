@@ -30,6 +30,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   ReporterProfile _profile = const ReporterProfile();
   int _identCount = 0;
+  bool _saveToGallery = true;
 
   @override
   void initState() {
@@ -40,10 +41,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _load() async {
     final ReporterProfile profile = await AppPrefs.reporterProfile();
     final int count = (await widget.history.loadAll()).length;
+    final bool saveToGallery = await AppPrefs.saveCaptureToGallery();
     if (!mounted) return;
     setState(() {
       _profile = profile;
       _identCount = count;
+      _saveToGallery = saveToGallery;
     });
   }
 
@@ -166,6 +169,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: 'Kirim antrean sekarang',
                   onTap: _sendQueue,
                 ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.photo_library_outlined, color: AppColors.emerald700),
+                  title: Text(
+                    'Simpan foto kamera ke galeri',
+                    style: AppText.inter(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                  value: _saveToGallery,
+                  onChanged: (value) async {
+                    setState(() => _saveToGallery = value);
+                    await AppPrefs.setSaveCaptureToGallery(value);
+                  },
+                ),
+                const Divider(height: 1, indent: 56),
                 _MenuTile(
                   icon: Icons.help_outline_rounded,
                   title: 'Panduan penggunaan',

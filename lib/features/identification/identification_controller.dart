@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../data/flora_repository.dart';
 import '../../data/models/flora_item.dart';
@@ -14,7 +16,6 @@ import '../report/services/report_flow.dart';
 import 'identification_config.dart';
 import 'models/confidence_level.dart';
 import 'models/flora_prediction.dart';
-import 'models/identification_source.dart';
 import 'models/identification_status.dart';
 import 'models/identified_flora.dart';
 import 'services/flora_classifier.dart';
@@ -46,8 +47,6 @@ class IdentificationController extends ChangeNotifier {
   ReportFlow? _reports;
 
   IdentificationStatus _status = IdentificationStatus.loadingModel;
-  IdentificationSource _source = IdentificationSource.camera;
-  CameraDevice _cameraDevice = CameraDevice.rear;
   File? _image;
   File? _recentImage;
   DateTime? _capturedAt;
@@ -55,7 +54,7 @@ class IdentificationController extends ChangeNotifier {
   Duration? _inferenceTime;
   IdentificationRecord? _record;
   String? _errorMessage;
-  bool _loadStarted = false;
+  Future<void>? _loadFuture;
   bool _disposed = false;
   int _identifyGeneration = 0;
 
@@ -66,8 +65,9 @@ class IdentificationController extends ChangeNotifier {
 
   /// Apakah hasil yang sedang tampil sudah ditandai Simpan.
   bool get isCurrentSaved => _record?.isSaved ?? false;
-  IdentificationSource get source => _source;
-  CameraDevice get cameraDevice => _cameraDevice;
+
+  /// Model sudah siap dipakai.
+  bool get isModelLoaded => _classifier.isLoaded;
 
   /// Gambar yang sedang diproses atau sedang ditampilkan pada hasil.
   File? get image => _image;
@@ -82,9 +82,9 @@ class IdentificationController extends ChangeNotifier {
   Duration? get inferenceTime => _inferenceTime;
   String? get errorMessage => _errorMessage;
 
-  /// Tombol ambil gambar aktif bila model siap dan tidak sedang memproses.
-  bool get canPick =>
-      _classifier.isLoaded && _status != IdentificationStatus.predicting;
+  /// Tombol ambil gambar aktif selama tidak sedang memproses. Bila model
+  /// belum selesai dimuat, identifikasi menunggu model lebih dulu.
+  bool get canPick => _status != IdentificationStatus.predicting;
 
   /// Layar hasil tampil bila ada prediksi yang selesai.
   bool get showsResult =>
@@ -173,44 +173,52 @@ class IdentificationController extends ChangeNotifier {
     }
   }
 
-  /// Aman dipanggil berulang. Model hanya dimuat sekali.
-  Future<void> loadModel() async {
-    if (_loadStarted) return;
-    _loadStarted = true;
-    _setStatus(IdentificationStatus.loadingModel);
+  /// Dipanggil sekali saat aplikasi dibuka. Aman dipanggil berulang: model
+  /// hanya dimuat sekali, dan pemanggil berikutnya menunggu pemuatan yang sama.
+  Future<void> loadModel() => _loadFuture ??= _loadModel();
+
+  Future<void> _loadModel() async {
+    if (_status != IdentificationStatus.predicting) {
+      _setStatus(IdentificationStatus.loadingModel);
+    }
     try {
       await _repository.ensureLoadedFromAssets();
       await _classifier.load();
-      _setStatus(IdentificationStatus.ready);
+      if (_status == IdentificationStatus.loadingModel) {
+        _setStatus(IdentificationStatus.ready);
+      }
     } catch (e) {
       debugPrint('Gagal memuat model: $e');
-      _loadStarted = false; // izinkan coba lagi saat tab dibuka ulang
-      _fail('Model gagal dimuat. Mulai ulang aplikasi, lalu coba lagi.');
+      _loadFuture = null; // izinkan coba lagi saat tab dibuka ulang
+      if (_status != IdentificationStatus.predicting) {
+        _fail('Model gagal dimuat. Mulai ulang aplikasi, lalu coba lagi.');
+      }
     }
   }
 
-  void setSource(IdentificationSource source) {
-    if (_source == source) return;
-    _source = source;
-    notifyListeners();
+  /// Tombol "Buka galeri": memilih foto dari galeri HP lalu mengidentifikasinya.
+  Future<void> identifyFromGallery() async {
+    if (!canPick) return;
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 90,
+      );
+      if (picked == null) return;
+      await _identifyFile(File(picked.path));
+    } catch (e) {
+      debugPrint('Gagal membuka galeri: $e');
+      _fail('Galeri tidak dapat dibuka.');
+    }
   }
 
-  /// Berganti antara kamera belakang dan depan.
-  void flipCamera() {
-    _cameraDevice = _cameraDevice == CameraDevice.rear
-        ? CameraDevice.front
-        : CameraDevice.rear;
-    notifyListeners();
+  /// Foto dari kamera realtime di halaman identifikasi.
+  Future<void> identifyCapturedPhoto(File photo) async {
+    if (!canPick) return;
+    await _identifyFile(photo);
   }
-
-  /// Aksi tombol potret, mengikuti sumber yang dipilih.
-  Future<void> capture() => _source == IdentificationSource.camera
-      ? identifyFromCamera()
-      : identifyFromGallery();
-
-  Future<void> identifyFromCamera() => _identify(ImageSource.camera);
-
-  Future<void> identifyFromGallery() => _identify(ImageSource.gallery);
 
   /// Kembali dari layar hasil ke layar pengambilan citra.
   void reset() {
@@ -227,22 +235,28 @@ class IdentificationController extends ChangeNotifier {
         : IdentificationStatus.loadingModel);
   }
 
-  Future<void> _identify(ImageSource source) async {
-    if (!canPick) return;
-
+  /// Menyalin foto ke folder aplikasi supaya riwayat tetap bisa dibuka
+  /// walaupun cache sistem dibersihkan.
+  Future<File> _persistImage(File source) async {
     try {
-      final XFile? picked = await _picker.pickImage(
-        source: source,
-        preferredCameraDevice: _cameraDevice,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 90,
-      );
-      if (picked == null) return;
+      final Directory docs = await getApplicationDocumentsDirectory();
+      final Directory dir = Directory(p.join(docs.path, 'identifications'));
+      await dir.create(recursive: true);
+      final String ext = p.extension(source.path).isEmpty ? '.jpg' : p.extension(source.path);
+      final String target =
+          p.join(dir.path, 'ident_${DateTime.now().millisecondsSinceEpoch}$ext');
+      return await source.copy(target);
+    } catch (e) {
+      debugPrint('Foto tidak dapat disalin ke folder aplikasi: $e');
+      return source;
+    }
+  }
 
+  Future<void> _identifyFile(File source) async {
+    try {
       final DateTime capturedAt = DateTime.now();
       final int generation = ++_identifyGeneration;
-      _image = File(picked.path);
+      _image = source;
       _capturedAt = capturedAt;
       _recentImage = _image;
       _results = const [];
@@ -250,6 +264,19 @@ class IdentificationController extends ChangeNotifier {
       _record = null;
       _errorMessage = null;
       _setStatus(IdentificationStatus.predicting);
+
+      final File stored = await _persistImage(source);
+      if (_disposed || generation != _identifyGeneration) return;
+      _image = stored;
+      _recentImage = stored;
+
+      // Model biasanya sudah dimuat saat aplikasi dibuka. Bila belum, tunggu.
+      await loadModel();
+      if (_disposed || generation != _identifyGeneration) return;
+      if (!_classifier.isLoaded) {
+        _fail('Model gagal dimuat. Mulai ulang aplikasi, lalu coba lagi.');
+        return;
+      }
 
       final Stopwatch watch = Stopwatch()..start();
       final List<FloraPrediction> predictions =

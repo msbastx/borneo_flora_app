@@ -1,0 +1,9 @@
+# Copy this file to android/key.properties and fill in the values.
+# key.properties is gitignored. Never commit it or share it.
+#
+# storeFile: absolute path to your existing keystore (.jks), use forward slashes.
+#   Example (Windows): F:/Keystore/florneo-upload.jks
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=CHANGE_ME
+storeFile=CHANGE_ME

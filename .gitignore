@@ -46,7 +46,7 @@ app.*.map.json
 
 .zip
 lib&assets&android&pubspec.zip
-
+key.properties
 /.patch-backups
 /.patch_backups
 

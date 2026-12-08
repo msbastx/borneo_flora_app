@@ -1,4 +1,4 @@
-package com.example.untitled
+package biodiversitas.florneo
 
 import io.flutter.embedding.android.FlutterActivity
 

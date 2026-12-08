@@ -6,17 +6,17 @@ import '../core/storage/app_prefs.dart';
 import '../core/theme/app_theme.dart';
 import '../core/ui/app_messenger.dart';
 import '../features/home/home_screen.dart';
-import '../features/home/flora_index_screen.dart';
 import '../features/guide/guide_launcher.dart';
-import '../features/history/history_screen.dart';
 import '../features/identification/identification_controller.dart';
 import '../features/identification/identification_screen.dart';
 import '../features/identification/identification_theme.dart';
 import '../features/identification/models/identification_source.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/profile/reporter_profile_dialog.dart';
 import '../features/report/report_config.dart';
 import '../features/report/models/report_queue_item.dart';
 import '../features/report/report_status_screen.dart';
+import '../features/report/reports_overview.dart';
 import '../features/report/repositories/report_queue_repository.dart';
 import '../features/report/services/queue_runner.dart';
 import '../shared/widgets/navbar.dart';
@@ -37,11 +37,13 @@ class _AppShellState extends State<AppShell> {
 
   final IdentificationController _ident = IdentificationController();
   final ReportQueueRepository _reportQueue = ReportQueueRepository.instance;
+
+  /// Daftar laporan beserta status peninjauan, dipakai Home dan Profil.
+  final ReportsOverview _reports = ReportsOverview();
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   StreamSubscription<QueueRunResult>? _queueResultSub;
 
   int _index = _homeTab;
-  bool _useWebViewCatalog = true; // WebView katalog utama; aset statis tetap tersedia sebagai fallback offline
 
   @override
   void initState() {
@@ -49,6 +51,7 @@ class _AppShellState extends State<AppShell> {
 
     // Notifikasi setiap kali satu putaran pengiriman antrean selesai.
     _queueResultSub = _reportQueue.results.listen(_announceQueueResult);
+    _reports.load();
 
     // Coba kirim antrean laporan yang masih PENDING saat aplikasi baru dibuka
     _processQueueSafely();
@@ -110,7 +113,7 @@ class _AppShellState extends State<AppShell> {
 
   void _openReportStatus() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ReportStatusScreen()),
+      MaterialPageRoute(builder: (_) => ReportStatusScreen(overview: _reports)),
     );
   }
 
@@ -119,6 +122,7 @@ class _AppShellState extends State<AppShell> {
     _queueResultSub?.cancel();
     _connectivitySub?.cancel();
     _ident.dispose();
+    _reports.dispose();
     super.dispose();
   }
 
@@ -133,105 +137,11 @@ class _AppShellState extends State<AppShell> {
     _goTo(_identTab);
   }
 
-  Future<void> _onMenuSelected(String value) async {
-    switch (value) {
-      case 'guide':
-        await openCaptureGuide(context);
-        break;
-      case 'history':
-        await Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => HistoryScreen(
-              repository: _ident.history,
-              resolve: _ident.resolveRecord,
-            ),
-          ),
-        );
-        break;
-      case 'profile':
-        await showReporterProfileDialog(context);
-        break;
-      case 'reports':
-        _openReportStatus();
-        break;
-      case 'settings':
-        await showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
-          backgroundColor: AppColors.base100,
-          builder: (context) => SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Pengaturan',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Server Aktif: ${ReportConfig.portalBaseUrl}',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Gunakan WebView untuk Tab Indeks'),
-                    subtitle: const Text(
-                      'Aktifkan untuk memuat katalog langsung dari server portal (/repository/).',
-                    ),
-                    value: _useWebViewCatalog,
-                    onChanged: (val) {
-                      setState(() => _useWebViewCatalog = val);
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                  const Divider(),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.person_outline, color: AppColors.darkGreen),
-                    title: const Text('Profil Pelapor'),
-                    subtitle: const Text('Nama, email, dan izin kirim otomatis foto dataset.'),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      showReporterProfileDialog(this.context);
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.outbox_outlined, color: AppColors.darkGreen),
-                    title: const Text('Status Laporan'),
-                    subtitle: const Text('Lihat laporan yang terkirim, menunggu, atau ditolak.'),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      _openReportStatus();
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.cloud_sync_outlined, color: AppColors.darkGreen),
-                    title: const Text('Kirim Antrean Laporan Sekarang'),
-                    subtitle: const Text('Kirim laporan yang masih menunggu ke server.'),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      AppMessenger.show('Mengirim antrean laporan ke server...');
-                      _processQueueSafely();
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-        break;
-    }
-  }
+  Future<void> _openProfile() => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ProfileScreen(history: _ident.history, reports: _reports),
+        ),
+      );
 
   /// Tombol Kembali: tutup hasil dulu, lalu pulang ke tab Home.
   void _handleBack() {
@@ -256,22 +166,23 @@ class _AppShellState extends State<AppShell> {
           index: _index,
           children: [
             FloraHomeScreen(
+              ident: _ident,
+              reports: _reports,
               onOpenCamera: () =>
                   _openIdentification(IdentificationSource.camera),
               onOpenGallery: () =>
                   _openIdentification(IdentificationSource.gallery),
-              onMenuSelected: _onMenuSelected,
               onOpenCatalog: () => _goTo(2),
               onOpenMap: () => _goTo(3),
+              onOpenProfile: _openProfile,
+              onOpenGuide: () => openCaptureGuide(context),
             ),
             IdentificationScreen(controller: _ident),
-            // Tab 2: INDEKS (Bisa Aset Statis Offline atau WebView Portal)
-            _useWebViewCatalog
-                ? const PortalWebViewTab(
+            // Tab 2: INDEKS, katalog spesies dari portal.
+            const PortalWebViewTab(
               title: 'Katalog Spesies Portal',
               url: ReportConfig.catalogWebViewUrl,
-            )
-                : const FloraIndexScreen(),
+            ),
             // Tab 3: PETA DISTRIBUSI (WebView langsung ke /gis/map/species/)
             const PortalWebViewTab(
               title: 'Peta Sebaran Spesies Kalimantan',

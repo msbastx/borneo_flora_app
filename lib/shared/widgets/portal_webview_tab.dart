@@ -10,10 +10,18 @@ class PortalWebViewTab extends StatefulWidget {
     super.key,
     required this.title,
     required this.url,
+    this.onBack,
+    this.reserveNavbarSpace = true,
   });
 
   final String title;
   final String url;
+
+  /// Bila diisi, ikon di kiri judul menjadi tombol kembali (layar tersendiri).
+  final VoidCallback? onBack;
+
+  /// Sisakan ruang untuk navbar mengambang di bawah (mode tab).
+  final bool reserveNavbarSpace;
 
   @override
   State<PortalWebViewTab> createState() => _PortalWebViewTabState();
@@ -82,7 +90,15 @@ class _PortalWebViewTabState extends State<PortalWebViewTab> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.public, size: 18, color: AppColors.darkGreen),
+                if (widget.onBack != null)
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.darkGreen),
+                    onPressed: widget.onBack,
+                    tooltip: 'Kembali',
+                    visualDensity: VisualDensity.compact,
+                  )
+                else
+                  const Icon(Icons.public, size: 18, color: AppColors.darkGreen),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -182,7 +198,10 @@ class _PortalWebViewTabState extends State<PortalWebViewTab> {
             ),
           ),
           // Ruang agar konten bawah tidak tertutup floating navbar.
-          SizedBox(height: MediaQuery.paddingOf(context).bottom + 76),
+          SizedBox(
+            height: MediaQuery.paddingOf(context).bottom +
+                (widget.reserveNavbarSpace ? 76 : 0),
+          ),
         ],
       ),
     );

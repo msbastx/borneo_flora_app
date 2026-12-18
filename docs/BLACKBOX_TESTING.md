@@ -1,4 +1,4 @@
-# Pengujian Blackbox FlorNeo
+# Pengujian Blackbox KalimantanBio Mobile
 
 Ada dua rangkaian pengujian otomatis. Keduanya menghasilkan tabel **Kode, Use case, Skenario, Data uji, Hasil yang diharapkan, Hasil pengujian, Status** yang bisa langsung dipakai di bab pengujian.
 
@@ -44,7 +44,7 @@ API-02 sengaja dinyatakan **Gagal** bila belum ada satu pun `ai_key` 0–74 yang
    ```powershell
    flutter pub get
    ```
-2. Hapus aplikasi FlorNeo versi release dari HP. Tes memakai build debug, dan build debug tidak bisa dipasang di atas build release yang ditandatangani key lain.
+2. Hapus aplikasi KalimantanBio Mobile versi release dari HP. Tes memakai build debug, dan build debug tidak bisa dipasang di atas build release yang ditandatangani key lain.
    ```powershell
    adb uninstall biodiversitas.florneo
    ```
@@ -129,7 +129,7 @@ Bila sebuah skenario gagal, skenario berikutnya tetap berjalan, dan status setia
 
 Bagian berikut tidak bisa diotomatiskan tanpa mengubah aplikasi atau menguasai HP:
 - UC-01 A1: izin kamera ditolak. Pastikan muncul pesan izin kamera beserta tombol "Coba lagi" dan "Buka pengaturan", dan tombol "Buka galeri" tetap bisa dipakai.
-- UC-01 dengan kamera: tekan tombol bulat, foto langsung diidentifikasi, dan (bila diaktifkan di Profil) tersimpan di album FlorNeo di galeri HP.
+- UC-01 dengan kamera: tekan tombol bulat, foto langsung diidentifikasi, dan (bila diaktifkan di Profil) tersimpan di album KalimantanBio di galeri HP.
 - UC-01 A2: format gambar rusak.
 - UC-01 A5: model gagal dimuat.
 - UC-06 A1, UC-07 A1, dan UC-07 A2: koneksi mati saat WebView dibuka. Matikan Wi-Fi dan data seluler, lalu pastikan muncul "Halaman portal belum dapat dimuat" dan tombol "Coba lagi".

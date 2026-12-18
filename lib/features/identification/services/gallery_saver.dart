@@ -7,7 +7,7 @@ import '../../../core/storage/app_prefs.dart';
 class GallerySaver {
   GallerySaver._();
 
-  static const String album = 'FlorNeo';
+  static const String album = 'KalimantanBio';
 
   /// Tidak pernah melempar galat: kegagalan menyimpan tidak boleh
   /// menghentikan identifikasi. Mengembalikan true bila tersimpan.

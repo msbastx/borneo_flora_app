@@ -20,7 +20,7 @@ class FloraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Borneo Biodiversity Portal',
+      title: 'KalimantanBio Mobile',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: AppMessenger.key,
       theme: buildAppTheme(),

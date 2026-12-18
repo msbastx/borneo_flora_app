@@ -1,6 +1,6 @@
 # Model AI Identifikasi Flora
 
-Dokumen ini menjelaskan model AI yang dibundel di aplikasi FlorNeo. Isinya mencakup kondisi model saat ini, keterbatasannya, cara data baru dikumpulkan, serta langkah memperbarui model ke versi berikutnya.
+Dokumen ini menjelaskan model AI yang dibundel di aplikasi KalimantanBio Mobile. Isinya mencakup kondisi model saat ini, keterbatasannya, cara data baru dikumpulkan, serta langkah memperbarui model ke versi berikutnya.
 
 > **Status: masih dalam pengembangan.** Model sudah dapat dipakai untuk identifikasi di perangkat, tetapi hasilnya belum dianggap final. Setiap laporan yang berbasis hasil model tetap ditinjau Kebun Raya dan admin portal sebelum tampil di peta persebaran.
 

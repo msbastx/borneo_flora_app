@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pengujian blackbox REST API Biodiversitas Borneo untuk aplikasi FlorNeo.
+"""Pengujian blackbox REST API Biodiversitas Borneo untuk aplikasi KalimantanBio Mobile.
 
 Skrip ini menguji server dari sisi luar, persis seperti aplikasi mobile
 memanggilnya. Setiap skenario dipetakan ke use case di Bab 3 (UC-01 s.d. UC-08).
@@ -47,7 +47,7 @@ REPORTER_EMAIL = "blackbox.test@example.com"
 REPORTER_PHONE = "081234567890"
 # Titik di Kota Balikpapan, sekitar 15 km dari Kebun Raya Balikpapan.
 LAT, LNG = "-1.2719931", "116.875778"
-USER_AGENT = "FlorNeo-Blackbox/1.0"
+USER_AGENT = "KalimantanBioMobile-Blackbox/1.0"
 
 
 # ----------------------------------------------------------------------

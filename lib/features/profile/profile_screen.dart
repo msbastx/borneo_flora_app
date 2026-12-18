@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_assets.dart';
 import '../../core/storage/app_prefs.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/app_messenger.dart';
@@ -63,13 +64,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _about() {
     showAboutDialog(
       context: context,
-      applicationName: 'Flora Kalimantan',
+      applicationName: 'KalimantanBio Mobile',
       applicationVersion: kAppVersion,
-      applicationIcon: const Icon(Icons.eco_rounded, color: AppColors.primary, size: 36),
+      applicationIcon: Image.asset(AppAssets.brandLogo, width: 40, height: 40),
       children: [
         Text(
           'Identifikasi flora Kalimantan langsung di perangkat, '
-          'terhubung dengan portal Biodiversitas Borneo.',
+          'terhubung dengan portal KalimantanBio.',
           style: AppText.inter(fontSize: 13, height: 1.45),
         ),
         const SizedBox(height: 8),

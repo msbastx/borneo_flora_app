@@ -217,7 +217,7 @@ class _Greeting extends StatelessWidget {
                   style: AppText.inter(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
                 Text(
-                  'Flora Kalimantan',
+                  'KalimantanBio Mobile',
                   style: AppText.inter(fontSize: 13, color: AppColors.mutedGrey),
                 ),
               ],

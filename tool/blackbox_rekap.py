@@ -201,7 +201,7 @@ def build_html(rows, suites, words, meta, table_start) -> str:
         "<meta name='viewport' content='width=device-width, initial-scale=1'>",
         f"<title>Rekap Pengujian Blackbox</title><style>{CSS}</style></head><body><main>",
         "<h1>Rekapitulasi Pengujian Blackbox</h1>",
-        f"<p class='meta'>Aplikasi FlorNeo dan REST API Biodiversitas Borneo · dibuat {esc(meta['created'])}"
+        f"<p class='meta'>Aplikasi KalimantanBio Mobile dan REST API Biodiversitas Borneo · dibuat {esc(meta['created'])}"
         f"<br>Sumber: {esc(', '.join(meta['sources']) or '-')}</p>",
         "<div class='cards'>",
         f"<div class='card'><b>{overall['total']}</b><span>Skenario diuji</span></div>",

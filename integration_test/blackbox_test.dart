@@ -1,4 +1,4 @@
-// Pengujian blackbox aplikasi FlorNeo di perangkat Android (UC-01 s.d. UC-08).
+// Pengujian blackbox aplikasi KalimantanBio Mobile di perangkat Android (UC-01 s.d. UC-08).
 //
 // Tes ini mengetuk layar seperti pengguna sungguhan. Yang diganti hanya sumber
 // data dari perangkat keras:
@@ -58,7 +58,7 @@ void main() {
   final IntegrationTestWidgetsFlutterBinding binding =
       IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Blackbox FlorNeo UC-01 s.d. UC-08', (WidgetTester tester) async {
+  testWidgets('Blackbox KalimantanBio Mobile UC-01 s.d. UC-08', (WidgetTester tester) async {
     final BlackboxLog log = BlackboxLog();
     final FakeImagePicker picker = FakeImagePicker();
     final FakeConnectivity network = FakeConnectivity();

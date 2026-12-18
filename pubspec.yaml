@@ -62,7 +62,7 @@ dev_dependencies:
   geolocator_platform_interface: ^4.4.1
   connectivity_plus_platform_interface: ^2.1.0
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.1
 
 # For information on the generic Dart part of this file, see the
@@ -110,6 +110,7 @@ flutter:
     - assets/model_flora.ptl
     - assets/class_names.txt
     - assets/species_labels.json
+    - assets/branding/kalimantanbio_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -144,13 +145,16 @@ flutter:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: false
-  image_path: "assets/app_icon.jpeg"
+  image_path: "assets/branding/kalimantanbio_logo.png"
+  adaptive_icon_background: "#005915"
+  adaptive_icon_foreground: "assets/branding/kalimantanbio_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
 
 flutter_native_splash:
   color: "#F2EFE8"
-  image: "assets/app_icon.jpeg"
+  image: "assets/branding/kalimantanbio_splash.png"
   android_12:
-    image: "assets/app_icon.jpeg"
+    image: "assets/branding/kalimantanbio_splash_android12.png"
     color: "#F2EFE8"
   android: true
   ios: false

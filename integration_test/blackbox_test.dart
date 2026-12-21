@@ -591,6 +591,15 @@ Future<File> _syntheticImage() async {
 
 /// Foto asli opsional, disalin ke HP lewat `adb push` (lihat dokumentasi).
 Future<Directory> _fixtureDirectory() async {
+  // Foto uji bisa disalin ke folder internal aplikasi lewat `adb shell run-as`
+  // (app_flutter/blackbox). Folder ini dipakai lebih dulu bila berisi foto.
+  final Directory internal = Directory(
+    p.join((await getApplicationDocumentsDirectory()).path, 'blackbox'),
+  );
+  if (_firstExisting(internal, 'flora') != null ||
+      _firstExisting(internal, 'endemik') != null) {
+    return internal;
+  }
   final Directory base =
       await getExternalStorageDirectory() ??
       await getApplicationDocumentsDirectory();

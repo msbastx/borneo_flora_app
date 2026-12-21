@@ -20,6 +20,7 @@ class GuideStep {
     this.body,
     this.bullets = const [],
     this.ctaLabel = 'Lanjut',
+    this.illustration,
   });
 
   final String eyebrow;
@@ -27,6 +28,9 @@ class GuideStep {
   final String? body;
   final List<GuideBullet> bullets;
   final String ctaLabel;
+
+  /// Asset image shown in the illustration card. Null keeps the placeholder.
+  final String? illustration;
 }
 
 const List<GuideStep> kGuideSteps = [
@@ -36,6 +40,7 @@ const List<GuideStep> kGuideSteps = [
     body: 'Aplikasi ini mencocokkan citra tumbuhan Anda dengan 84 rekaman '
         'flora dari repositori kalimantanbio.com. Tidak perlu mendaftar, '
         'langsung pakai.',
+    illustration: 'assets/guide/panduan_1_selamat_datang.png',
   ),
   GuideStep(
     eyebrow: 'LANGKAH 1 · AMBIL CITRA',
@@ -54,6 +59,7 @@ const List<GuideStep> kGuideSteps = [
         positive: false,
       ),
     ],
+    illustration: 'assets/guide/panduan_2_ambil_citra.png',
   ),
   GuideStep(
     eyebrow: 'LANGKAH 2 · BACA HASIL',
@@ -62,6 +68,7 @@ const List<GuideStep> kGuideSteps = [
         'menandai citra sebagai tidak dikenali. Selalu periksa kandidat lain '
         'sebelum menyimpulkan, dan minta verifikasi kurator untuk keperluan '
         'ilmiah.',
+    illustration: 'assets/guide/panduan_3_baca_hasil.png',
   ),
   GuideStep(
     eyebrow: 'LANGKAH 3 · IKUT BERKONTRIBUSI',
@@ -70,6 +77,7 @@ const List<GuideStep> kGuideSteps = [
         'observasi. Aplikasi selalu meminta izin lebih dulu, dan koordinat '
         'spesies endemik dapat disamarkan.',
     ctaLabel: 'Mulai identifikasi',
+    illustration: 'assets/guide/panduan_4_kontribusi.png',
   ),
 ];
 
@@ -291,7 +299,19 @@ class _StepPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IllustrationCard(height: cardHeight),
+                IllustrationCard(
+                  height: cardHeight,
+                  child: step.illustration == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Image.asset(
+                            step.illustration!,
+                            fit: BoxFit.contain,
+                            semanticLabel: step.title,
+                          ),
+                        ),
+                ),
                 const SizedBox(height: 24),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

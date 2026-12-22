@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import 'package:pytorch_lite/pytorch_lite.dart';
 import '../../../core/constants/app_assets.dart';
 import '../identification_config.dart';
 import '../models/flora_prediction.dart';
+import 'portal_preprocessor.dart';
 
 class ClassificationException implements Exception {
   const ClassificationException(this.message);
@@ -45,9 +47,20 @@ class FloraClassifier {
       throw const ClassificationException('Model belum dimuat');
     }
 
-    final imageBytes = await image.readAsBytes();
-    // Gunakan mean & std standar ImageNet bawaan pytorch_lite
-    final List<dynamic>? raw = await model.getImagePredictionList(imageBytes);
+    final Uint8List original = await image.readAsBytes();
+    // Same preprocessing as the portal (Pillow decode without EXIF rotation,
+    // then BILINEAR resize to 224x224). pytorch_lite then applies ToTensor
+    // and the ImageNet mean/std, which match the portal as well.
+    final int size = IdentificationConfig.inputSize;
+    final Uint8List modelInput;
+    try {
+      modelInput = await Isolate.run(
+        () => PortalPreprocessor.preparePng(original, size: size),
+      );
+    } on FormatException {
+      throw const ClassificationException('Gambar tidak dapat dibaca');
+    }
+    final List<dynamic>? raw = await model.getImagePredictionList(modelInput);
     if (raw == null || raw.isEmpty) {
       throw const ClassificationException('Model gagal memproses output');
     }
@@ -72,9 +85,10 @@ class FloraClassifier {
       );
     }
 
-    // Skala logit harus sama dengan portal. Aset `.ptl` sudah memuat
-    // pengali 0.3 di dalam graph, jadi `logitScale` di sini bernilai 1.0.
-    // Pengaman tambahan bila aset dimuat tanpa wrapper skala.
+    // The logit scale must match the portal. The `.ptl` asset already holds
+    // the multiplier from the checkpoint config (0.2 for model v3.0) in its
+    // graph, so `logitScale` stays 1.0 here. It is only a safeguard for an
+    // asset exported without the scale wrapper.
     final List<double> scaledLogits = logits
         .map((value) => value * IdentificationConfig.logitScale)
         .toList();

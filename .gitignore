@@ -44,10 +44,16 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-.zip
-lib&assets&android&pubspec.zip
+# Archives and local backups
+*.zip
 key.properties
 /.patch-backups
 /.patch_backups
+
+# Local helper scripts and test output (not part of the app)
+/tool/
+/_to_delete/
+/blackbox_results/
+/screenshots_aplikasi/
 
 .claude/

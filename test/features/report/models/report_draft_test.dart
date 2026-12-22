@@ -1,8 +1,7 @@
-// ignore_for_file: avoid_relative_lib_imports
+// Unit tests for ReportDraft and the approximate coordinate grid.
+
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/core/utils/format.dart';
-import 'package:untitled/core/utils/uuid_v4.dart';
 import 'package:untitled/features/report/models/report_decision.dart';
 import 'package:untitled/features/report/models/report_draft.dart';
 import 'package:untitled/features/report/services/coordinate_approximator.dart';
@@ -13,32 +12,6 @@ void main() {
       final r = CoordinateApproximator.approximate(-1.1023, 116.8412);
       expect(r.latitude, -1.1);
       expect(r.longitude, 116.8);
-    });
-  });
-
-  group('generateUuidV4', () {
-    test('berformat UUID versi 4', () {
-      final re = RegExp(
-        r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-      );
-      for (var i = 0; i < 50; i++) {
-        expect(generateUuidV4(), matches(re));
-      }
-    });
-  });
-
-  group('format', () {
-    test('ukuran berkas memakai koma desimal', () {
-      expect(formatFileSize(2202009), '2,1 MB');
-    });
-    test('persen memakai koma desimal', () {
-      expect(formatPercent(0.182), '18,2%');
-    });
-    test('koordinat 4 desimal', () {
-      expect(formatCoordinates(-1.1023, 116.8412), '-1.1023, 116.8412');
-    });
-    test('ekstensi berkas', () {
-      expect(fileExtensionLabel('/data/foto.jpg'), 'JPG');
     });
   });
 

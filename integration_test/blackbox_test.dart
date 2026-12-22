@@ -30,6 +30,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:untitled/core/ui/app_messenger.dart';
+import 'package:untitled/features/home/home_screen.dart';
 import 'package:untitled/features/history/widgets/history_tile.dart';
 import 'package:untitled/features/report/widgets/report_status_parts.dart';
 import 'package:untitled/shared/widgets/portal_webview_tab.dart';
@@ -215,7 +216,7 @@ Future<void> _runScenarios({
         throw StepFailed('Pilihan "jangan tampilkan lagi" tidak tercentang.');
       }
       await ui.tap(find.text('LEWATI'));
-      await ui.waitFor(find.text(homeMarker));
+      await ui.waitHome();
       return 'Panduan terbuka dengan pilihan tetap tercentang, lalu kembali ke beranda.';
     },
   );
@@ -231,7 +232,7 @@ Future<void> _runScenarios({
       await ui.openHomeShortcut('Riwayat');
       await ui.waitFor(find.text('Belum ada riwayat'));
       await ui.popRoute();
-      await ui.waitFor(find.text(homeMarker));
+      await ui.waitHome();
       return 'Pesan "Belum ada riwayat" tampil.';
     },
   );
@@ -248,7 +249,7 @@ Future<void> _runScenarios({
       await ui.tap(find.text('Jelajahi katalog portal'));
       await ui.waitFor(find.byType(PortalWebViewTab));
       await ui.goTab('HOME');
-      await ui.waitFor(find.text(homeMarker));
+      await ui.waitHome();
       return 'Katalog portal terbuka dari dashboard.';
     },
   );
@@ -265,7 +266,7 @@ Future<void> _runScenarios({
       await ui.waitFor(find.text('Profil'));
       await ui.waitFor(find.text(reporterName));
       await ui.popRoute();
-      await ui.waitFor(find.text(homeMarker));
+      await ui.waitHome();
       return 'Profil tampil dengan nama "$reporterName".';
     },
   );
@@ -528,7 +529,7 @@ Future<void> _runScenarios({
       await ui.waitFor(find.text('NAMA ILMIAH'));
       await ui.popRoute();
       await ui.popRoute();
-      await ui.waitFor(find.text(homeMarker));
+      await ui.waitHome();
       return 'Tab ILMIAH menampilkan nama ilmiah.';
     },
   );
@@ -690,6 +691,27 @@ class _Ui {
   Future<void> goTab(String label) async {
     clearSnackBars();
     await tap(find.text(label));
+    if (label == 'HOME') await scrollHomeToTop();
+  }
+
+  /// Scrolls the home dashboard back to the top. On short screens the
+  /// greeting and the identify card fall outside the ListView's built
+  /// range after an earlier step scrolled down, so finders miss them.
+  Future<void> scrollHomeToTop() async {
+    final Finder list = find.descendant(
+      of: find.byType(FloraHomeScreen),
+      matching: find.byType(Scrollable),
+    );
+    if (list.evaluate().isEmpty) return;
+    tester.state<ScrollableState>(list.first).position.jumpTo(0);
+    await settle(const Duration(milliseconds: 300));
+  }
+
+  /// Waits until the home dashboard is shown, scrolled to the top.
+  Future<void> waitHome() async {
+    await waitFor(find.byType(FloraHomeScreen));
+    await scrollHomeToTop();
+    await waitFor(find.text(homeMarker));
   }
 
   /// Membuka pintasan dashboard beranda, contoh "Riwayat" atau "Laporan".

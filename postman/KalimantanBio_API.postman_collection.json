@@ -1,0 +1,2348 @@
+{
+ "info": {
+  "_postman_id": "c193205d-a8df-4dbc-bcf8-1fd12e58bc40",
+  "name": "KalimantanBio Mobile REST API (Blackbox)",
+  "description": "Skenario API-01 sampai API-30 dan TS-02 dari tool/blackbox_api.py, diarahkan ke server produksi https://kalimantanbio.com.\n\nLaporan uji memakai client_id berawalan bbt- dan pelapor [BBT] Postman Demo, sehingga mudah dicari dan dihapus lewat dashboard admin.\n\nJalankan folder 1 sampai 7 berurutan. Folder 8 dijalankan terpisah.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "if (!pm.collectionVariables.get(\"run_id\")) { pm.collectionVariables.set(\"run_id\", Date.now().toString(36)); }"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "https://kalimantanbio.com"
+  },
+  {
+   "key": "ai_key",
+   "value": "33"
+  },
+  {
+   "key": "endemic_ai_key",
+   "value": "29"
+  },
+  {
+   "key": "native_name",
+   "value": "Eusideroxylon zwageri Teijsm. & Binn"
+  },
+  {
+   "key": "endemic_name",
+   "value": "Durio dulcis Bombacaceae"
+  },
+  {
+   "key": "run_id",
+   "value": ""
+  },
+  {
+   "key": "counter",
+   "value": "0"
+  },
+  {
+   "key": "species_id",
+   "value": ""
+  },
+  {
+   "key": "species_name",
+   "value": ""
+  },
+  {
+   "key": "unknown_client_id",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1. Katalog spesies (UC-05, UC-06)",
+   "item": [
+    {
+     "name": "API-01 Daftar spesies Plantae",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/?kingdom=Plantae&page_size=5",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        ""
+       ],
+       "query": [
+        {
+         "key": "kingdom",
+         "value": "Plantae"
+        },
+        {
+         "key": "page_size",
+         "value": "5"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+         "const d = pm.response.json();",
+         "pm.test(\"Daftar spesies tidak kosong\", () => pm.expect(d.results.length).to.be.above(0));",
+         "pm.collectionVariables.set(\"species_id\", d.results[0].id);",
+         "pm.collectionVariables.set(\"species_name\", d.results[0].scientific_name);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-03 Cari spesies dengan nama ilmiah",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/lookup/?scientific_name={{species_name}}",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        "lookup",
+        ""
+       ],
+       "query": [
+        {
+         "key": "scientific_name",
+         "value": "{{species_name}}"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+         "const d = pm.response.json();",
+         "pm.test(\"Ada kolom scientific_name, type, is_verified\", () => pm.expect(d).to.include.keys(\"scientific_name\", \"type\", \"is_verified\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-24 Halaman katalog untuk WebView",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/repository/?kingdom=2",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "repository",
+        ""
+       ],
+       "query": [
+        {
+         "key": "kingdom",
+         "value": "2"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-25 Halaman detail spesies",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/repository/{{species_id}}/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "repository",
+        "{{species_id}}",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2. Metadata hasil identifikasi (UC-01)",
+   "item": [
+    {
+     "name": "API-02 Lookup dengan nomor kelas model",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/lookup/?ai_key={{ai_key}}",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        "lookup",
+        ""
+       ],
+       "query": [
+        {
+         "key": "ai_key",
+         "value": "{{ai_key}}"
+        }
+       ]
+      },
+      "description": "Ganti variabel ai_key (0 sampai 74) untuk mencoba kelas lain. Aplikasi hanya menganggap hasil terverifikasi bila is_verified bernilai true dan kingdom Plantae."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+         "const d = pm.response.json();",
+         "pm.test(\"ai_key respons sama dengan yang diminta\", () => pm.expect(d.ai_key).to.eql(Number(pm.collectionVariables.get(\"ai_key\"))));",
+         "pm.test(\"Kingdom Plantae\", () => pm.expect((d.taxonomy || {}).kingdom).to.eql(\"Plantae\"));",
+         "console.log(\"is_verified =\", d.is_verified, \" type =\", d.type);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-04 ai_key bukan angka",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/lookup/?ai_key=abc",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        "lookup",
+        ""
+       ],
+       "query": [
+        {
+         "key": "ai_key",
+         "value": "abc"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-05 ai_key tidak terdaftar",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/lookup/?ai_key=99999",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        "lookup",
+        ""
+       ],
+       "query": [
+        {
+         "key": "ai_key",
+         "value": "99999"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 404\", () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-06 Lookup tanpa parameter",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/lookup/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        "lookup",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3. Laporan citra tidak dikenali (UC-03)",
+   "item": [
+    {
+     "name": "API-07 Kirim citra tidak dikenali (lengkap)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "ai_key",
+         "value": "15",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.4576",
+         "type": "text"
+        },
+        {
+         "key": "allow_training",
+         "value": "true",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "longitude",
+         "value": "116.875778",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+         "const d = pm.response.json();",
+         "pm.test(\"Jenis laporan UNKNOWN_IMAGE\", () => pm.expect(d.report_type).to.eql(\"UNKNOWN_IMAGE\"));",
+         "pm.test(\"Masuk antrean tinjauan\", () => pm.expect(d.review_status).to.eql(\"NEEDS_REVIEW\"));",
+         "pm.collectionVariables.set(\"unknown_client_id\", pm.variables.get(\"client_id\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-08 Kirim ulang laporan yang sama (retry antrean)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "ai_key",
+         "value": "15",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.4576",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));",
+         "pm.variables.set(\"client_id\", pm.collectionVariables.get(\"unknown_client_id\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+         "pm.test(\"Ditandai duplikat, tidak dobel\", () => pm.expect(pm.response.json().duplicate).to.eql(true));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-09 Laporan tanpa citra",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-10 Berkas bukan gambar",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/catatan.txt"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-11 Koordinat tidak berpasangan",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-12 Email pelapor tidak valid",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        },
+        {
+         "key": "reporter_email",
+         "value": "bukan-email",
+         "type": "text"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-13 Nomor telepon tidak valid",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "12ab",
+         "type": "text"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-14 Keyakinan di luar 0 sampai 1",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "1.5",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-15 client_id berisi karakter terlarang",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));",
+         "pm.variables.set(\"client_id\", \"bbt id dengan spasi!\");"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-16 Endpoint lama (aplikasi versi lama)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.30",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-30 Citra lebih dari 5 MB",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/besar_lebih_5mb.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/unknown-images/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "unknown-images",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 413\", () => pm.response.to.have.status(413));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "4. Temuan flora endemik (UC-04)",
+   "item": [
+    {
+     "name": "API-17 Temuan endemik dengan koordinat",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "ai_key",
+         "value": "{{endemic_ai_key}}",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.995",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "longitude",
+         "value": "116.875778",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/findings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "findings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+         "pm.test(\"Lokasi menunggu validasi batas wilayah\", () => pm.expect(pm.response.json().location_review_status).to.eql(\"PENDING_BOUNDARY_VALIDATION\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-18 Temuan endemik tanpa koordinat",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "ai_key",
+         "value": "{{endemic_ai_key}}",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.995",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/findings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "findings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-19 Temuan endemik tanpa nomor kelas",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "longitude",
+         "value": "116.875778",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/findings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "findings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-20 client_id sudah dipakai laporan jenis lain",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "ai_key",
+         "value": "{{endemic_ai_key}}",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "longitude",
+         "value": "116.875778",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/findings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "findings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));",
+         "pm.variables.set(\"client_id\", pm.collectionVariables.get(\"unknown_client_id\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 409\", () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "5. Foto flora generik untuk dataset (UC-04 A1)",
+   "item": [
+    {
+     "name": "API-21 Flora non-endemik",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "scientific_name",
+         "value": "{{native_name}}",
+         "type": "text"
+        },
+        {
+         "key": "confidence",
+         "value": "0.93",
+         "type": "text"
+        },
+        {
+         "key": "allow_training",
+         "value": "true",
+         "type": "text"
+        },
+        {
+         "key": "latitude",
+         "value": "-1.2719931",
+         "type": "text"
+        },
+        {
+         "key": "longitude",
+         "value": "116.875778",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/sightings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "sightings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+         "pm.test(\"Masuk antrean tinjauan\", () => pm.expect(pm.response.json().review_status).to.eql(\"NEEDS_REVIEW\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-22 Spesies endemik dikirim sebagai flora generik",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "scientific_name",
+         "value": "{{endemic_name}}",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/sightings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "sightings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 409\", () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-23 Spesies tidak terdaftar",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "client_id",
+         "value": "{{client_id}}",
+         "type": "text"
+        },
+        {
+         "key": "created_at",
+         "value": "{{$isoTimestamp}}",
+         "type": "text"
+        },
+        {
+         "key": "model_version",
+         "value": "postman-demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_name",
+         "value": "[BBT] Postman Demo",
+         "type": "text"
+        },
+        {
+         "key": "reporter_email",
+         "value": "demo@example.com",
+         "type": "text"
+        },
+        {
+         "key": "reporter_phone",
+         "value": "081234567890",
+         "type": "text"
+        },
+        {
+         "key": "scientific_name",
+         "value": "Spesies tidakada demo",
+         "type": "text"
+        },
+        {
+         "key": "image",
+         "type": "file",
+         "src": "F:/Repo/borneo_flora_app/postman/berkas_uji/flora.png"
+        }
+       ]
+      },
+      "url": {
+       "raw": "{{base_url}}/api/v1/reports/sightings/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "reports",
+        "sightings",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const n = Number(pm.collectionVariables.get(\"counter\") || 0) + 1;",
+         "pm.collectionVariables.set(\"counter\", n);",
+         "pm.variables.set(\"client_id\", \"bbt-\" + pm.collectionVariables.get(\"run_id\") + \"-\" + String(n).padStart(3, \"0\"));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 404\", () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "6. Peta sebaran (UC-07)",
+   "item": [
+    {
+     "name": "API-26 Halaman peta untuk WebView",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/gis/map/species/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "gis",
+        "map",
+        "species",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-27 Daftar spesies peta",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/map/species/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "map",
+        "species",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "7. Panel Kebun Raya",
+   "item": [
+    {
+     "name": "API-28 Halaman login panel",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/kebun-raya/login/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "kebun-raya",
+        "login",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+         "pm.test(\"Judul panel tampil\", () => pm.expect(pm.response.text()).to.include(\"Kebun Raya\"));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "API-29 Panel tanpa login diarahkan ke login",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/kebun-raya/",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "kebun-raya",
+        ""
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"Status HTTP 302\", () => pm.response.to.have.status(302));",
+         "pm.test(\"Diarahkan ke /kebun-raya/login/\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/kebun-raya/login/\"));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "8. Batas permintaan (TS-02, jalankan terpisah)",
+   "description": "Jalankan folder ini saja di Collection Runner dengan 305 iterasi dan delay 0 ms. Server membatasi 300 permintaan per menit per alamat IP, jadi iterasi ke-301 dan seterusnya harus dijawab 429.",
+   "item": [
+    {
+     "name": "TS-02 Permintaan berulang",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "application/json, text/html"
+       }
+      ],
+      "url": {
+       "raw": "{{base_url}}/api/v1/species/?page_size=1",
+       "host": [
+        "{{base_url}}"
+       ],
+       "path": [
+        "api",
+        "v1",
+        "species",
+        ""
+       ],
+       "query": [
+        {
+         "key": "page_size",
+         "value": "1"
+        }
+       ]
+      },
+      "description": ""
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const i = pm.info.iteration;",
+         "if (pm.response.code === 429) { pm.test(\"Ditolak 429 setelah melewati batas (iterasi \" + (i + 1) + \")\", () => pm.expect(i).to.be.at.least(250)); }",
+         "else { pm.test(\"Diterima 200 (iterasi \" + (i + 1) + \")\", () => pm.response.to.have.status(200)); }"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

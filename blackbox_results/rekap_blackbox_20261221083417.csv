@@ -1,0 +1,8 @@
+﻿Kode,Use case,Jumlah skenario,Valid,Tidak valid,Dilewati,Kesimpulan
+UC-01,Melakukan identifikasi flora,4,4,0,0,Valid
+UC-03,Mengirim citra flora tidak dikenali,10,10,0,0,Valid
+UC-04,Mengirim temuan spesies flora endemik,7,7,0,0,Valid
+UC-05,Melihat detail spesies,2,2,0,0,Valid
+UC-06,Menelusuri katalog spesies,2,2,0,0,Valid
+UC-07,Melihat peta sebaran spesies,2,2,0,0,Valid
+Panel KR,Mengakses panel Kebun Raya,2,2,0,0,Valid

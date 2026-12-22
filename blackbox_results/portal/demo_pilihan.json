@@ -1,0 +1,155 @@
+[
+ {
+  "cat": "2_flora_endemik",
+  "name": "Durio_dulcis",
+  "url": "https://kalimantanbio.com/media/species/11221004_Durio_dulcis__Lahung_012_accept.jpg",
+  "ai_key": 29,
+  "sci": "Durio dulcis Bombacaceae",
+  "common": "Lahung",
+  "type": "Endemic"
+ },
+ {
+  "cat": "2_flora_endemik",
+  "name": "Shorea_beccariana",
+  "url": "https://kalimantanbio.com/media/species/11221004_Shorea_Beccariana__Meranti_Merah_Muda_065_accept.jpg",
+  "ai_key": 58,
+  "sci": "Shorea beccariana Dipterocarpaceae",
+  "common": "Meranti langgai",
+  "type": "Endemic"
+ },
+ {
+  "cat": "2_flora_endemik",
+  "name": "Borassodendron_borneensis",
+  "url": "https://kalimantanbio.com/media/species/Borassodendron_borneensis_J._Dransf_01_accept.jpeg",
+  "ai_key": 12,
+  "sci": "Borassodendron borneensis J. Dransf",
+  "common": "Bindang",
+  "type": "Endemic"
+ },
+ {
+  "cat": "2_flora_endemik",
+  "name": "Etlingera_balikpapanensis",
+  "url": "https://kalimantanbio.com/media/species/11221004_Etlingera_Balikpapanensis__Jahe_Balikpapan_099_accept.jpg",
+  "ai_key": 32,
+  "sci": "Etlingera balikpapanensis Zingiberaceae",
+  "common": "Kecombrang balikpapan",
+  "type": "Endemic"
+ },
+ {
+  "cat": "2_flora_endemik",
+  "name": "Diospyros_borneensis",
+  "url": "https://kalimantanbio.com/media/species/IMG_20241123_102510_accept.jpg",
+  "ai_key": 22,
+  "sci": "Diospyros borneensis Hiern",
+  "common": "Kayu Malam",
+  "type": "Endemic"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Aquilaria_beccariana",
+  "url": "https://kalimantanbio.com/media/species/11221004_Aquailaria_beccariana__Gaharu_037_accept.jpg",
+  "ai_key": 10,
+  "sci": "Aquilaria beccariana Thymelaeaceae",
+  "common": "Gaharu",
+  "type": "Native"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Eusideroxylon_zwageri",
+  "url": "https://kalimantanbio.com/media/species/Eusideroxylon_zwageri_Teijsm.__Binn_14_accept.jpg",
+  "ai_key": 33,
+  "sci": "Eusideroxylon zwageri Teijsm. & Binn",
+  "common": "Ulin",
+  "type": "Native"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Nepenthes_mirabilis",
+  "url": "https://kalimantanbio.com/media/species/Nepenthes_mirabilis_Druce_02_accept.jpg",
+  "ai_key": 50,
+  "sci": "Nepenthes mirabilis Druce",
+  "common": "Kantong semar",
+  "type": "Native"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Hibiscus_rosa_sinensis",
+  "url": "https://kalimantanbio.com/media/species/Hibiscus_rosa-sinensis_L_02_accept.jpg",
+  "ai_key": 38,
+  "sci": "Hibiscus rosa-sinensis L",
+  "common": "Kembang sepatu",
+  "type": "Invasive"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Cocos_nucifera",
+  "url": "https://kalimantanbio.com/media/species/Cocos_nucifera_L_08_accept.jpg",
+  "ai_key": 14,
+  "sci": "Cocos nucifera L",
+  "common": "Kelapa",
+  "type": "Native"
+ },
+ {
+  "cat": "1_flora_generik",
+  "name": "Aloe_vera",
+  "url": "https://kalimantanbio.com/media/species/Aloe_vera_L._Burm.f_05_accept.jpg",
+  "ai_key": 6,
+  "sci": "Aloe vera (L.) Burm.f",
+  "common": "Lidah buaya",
+  "type": "Invasive"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Acanthus_ilicifolius",
+  "url": "https://kalimantanbio.com/media/species/Acanthus_ilicifolius.webp",
+  "ai_key": null,
+  "sci": "Acanthus ilicifolius",
+  "common": "Jeruju",
+  "type": "Native"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Abelmoschus_moschatus",
+  "url": "https://kalimantanbio.com/media/species/Abelmoschus_moschatus.webp",
+  "ai_key": null,
+  "sci": "Abelmoschus moschatus",
+  "common": "Kapasan",
+  "type": "Native"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Acrostichum_aureum",
+  "url": "https://kalimantanbio.com/media/species/Acrostichum_aureum.webp",
+  "ai_key": null,
+  "sci": "Acrostichum aureum",
+  "common": "Paku laut",
+  "type": "Native"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Acorus_calamus",
+  "url": "https://kalimantanbio.com/media/species/Acorus_calamus.webp",
+  "ai_key": null,
+  "sci": "Acorus calamus",
+  "common": "Jerangau",
+  "type": "Native"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Terminalia_catappa",
+  "url": "https://kalimantanbio.com/media/species/Terminalia_catappa_L._Ferrier_06_accept.jpg",
+  "ai_key": null,
+  "sci": "Terminalia catappa L. Ferrier",
+  "common": "Ketapang",
+  "type": "Native"
+ },
+ {
+  "cat": "3_flora_tidak_dikenal",
+  "name": "Zingiber_umbonata",
+  "url": "https://kalimantanbio.com/media/species/Zingiber_umbonata_Burck_01_accept.jpg",
+  "ai_key": null,
+  "sci": "Zingiber umbonata Burck",
+  "common": "Lempuyang",
+  "type": "Native"
+ }
+]

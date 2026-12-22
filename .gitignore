@@ -50,10 +50,20 @@ key.properties
 /.patch-backups
 /.patch_backups
 
-# Local helper scripts and test output (not part of the app)
-/tool/
+# Local leftovers and thesis screenshots
 /_to_delete/
-/blackbox_results/
 /screenshots_aplikasi/
+
+# One-off diagnostic scripts (hard-coded phone serial or SDK path)
+/tool/cek_*.bat
+/tool/blackbox_cek*.bat
+/tool/run_blackbox.bat
+/tool/run_blackbox_app.bat
+
+# Test runs: keep inputs (demo_foto, fixtures, portal) and result tables,
+# skip raw downloads and run logs
+/blackbox_results/demo_foto/raw/
+/blackbox_results/**/*log*.txt
+/blackbox_results/cek_*.txt
 
 .claude/

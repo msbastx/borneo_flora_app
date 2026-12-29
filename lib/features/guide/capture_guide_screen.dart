@@ -37,9 +37,9 @@ const List<GuideStep> kGuideSteps = [
   GuideStep(
     eyebrow: 'SELAMAT DATANG',
     title: 'Kenali flora Kalimantan dari satu foto',
-    body: 'Aplikasi ini mencocokkan citra tumbuhan Anda dengan 84 rekaman '
-        'flora dari repositori kalimantanbio.com. Tidak perlu mendaftar, '
-        'langsung pakai.',
+    body: 'Aplikasi ini mengenali 75 spesies flora dari repositori '
+        'kalimantanbio.com langsung di ponsel, tanpa internet. Tidak perlu '
+        'mendaftar, langsung pakai.',
     illustration: 'assets/guide/panduan_1_selamat_datang.png',
   ),
   GuideStep(
@@ -64,18 +64,19 @@ const List<GuideStep> kGuideSteps = [
   GuideStep(
     eyebrow: 'LANGKAH 2 · BACA HASIL',
     title: 'Persentase itu keyakinan model, bukan kepastian',
-    body: 'Di atas 60% hasil cukup dapat dipercaya. Di bawah itu, aplikasi '
-        'menandai citra sebagai tidak dikenali. Selalu periksa kandidat lain '
-        'sebelum menyimpulkan, dan minta verifikasi kurator untuk keperluan '
-        'ilmiah.',
+    body: 'Hasil diterima bila skor teratas minimal 70%. Di bawah itu, '
+        'aplikasi menandai citra sebagai tidak dikenali. Skor tinggi belum '
+        'tentu benar, jadi periksa kandidat lain dan tunggu verifikasi '
+        'server sebelum menyimpulkan.',
     illustration: 'assets/guide/panduan_3_baca_hasil.png',
   ),
   GuideStep(
     eyebrow: 'LANGKAH 3 · IKUT BERKONTRIBUSI',
     title: 'Kirim temuan, lengkapi peta sebaran',
-    body: 'Setiap identifikasi bisa Anda kirim ke server sebagai catatan '
-        'observasi. Aplikasi selalu meminta izin lebih dulu, dan koordinat '
-        'spesies endemik dapat disamarkan.',
+    body: 'Citra yang tidak dikenali dan temuan spesies endemik bisa Anda '
+        'kirim ke server untuk ditinjau kurator. Aplikasi meminta persetujuan '
+        'lebih dulu, dan koordinat dapat dibulatkan agar lokasi persis tidak '
+        'terbaca.',
     ctaLabel: 'Mulai identifikasi',
     illustration: 'assets/guide/panduan_4_kontribusi.png',
   ),

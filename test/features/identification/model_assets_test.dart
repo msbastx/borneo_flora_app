@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/features/identification/identification_config.dart';
+import 'package:kalimantanbio_mobile/features/identification/identification_config.dart';
 
 void main() {
   group('Aset model dan label', () {

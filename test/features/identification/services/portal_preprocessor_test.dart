@@ -8,9 +8,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:untitled/features/identification/services/jpeg_coefficients.dart';
-import 'package:untitled/features/identification/services/pil_bilinear.dart';
-import 'package:untitled/features/identification/services/portal_preprocessor.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/jpeg_coefficients.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/pil_bilinear.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/portal_preprocessor.dart';
 
 /// Same synthetic pattern as the Python script that made the expectations.
 Uint8List pattern(int w, int h) {
@@ -286,7 +286,9 @@ void main() {
     });
 
     test('foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal', () {
-      final Uint8List bytes = File('assets/app_icon.jpeg').readAsBytesSync();
+      final Uint8List bytes = File(
+        'test/fixtures/portal_preprocessor_2048.jpeg',
+      ).readAsBytesSync();
       final Uint8List rgb = pngToRgb(PortalPreprocessor.preparePng(bytes));
       expect(fnv1a(rgb), 2973120711);
       expect(byteSum(rgb), 29417438);

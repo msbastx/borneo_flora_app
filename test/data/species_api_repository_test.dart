@@ -6,8 +6,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/data/models/flora_item.dart';
-import 'package:untitled/data/species_api_repository.dart';
+import 'package:kalimantanbio_mobile/data/models/flora_item.dart';
+import 'package:kalimantanbio_mobile/data/species_api_repository.dart';
 
 /// Answers every request with [handler] and records the requests it saw.
 class _FakeAdapter implements HttpClientAdapter {

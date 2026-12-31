@@ -2,8 +2,8 @@
 // species_labels.json.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/data/flora_repository.dart';
-import 'package:untitled/features/identification/identification_config.dart';
+import 'package:kalimantanbio_mobile/data/flora_repository.dart';
+import 'package:kalimantanbio_mobile/features/identification/identification_config.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,7 +1,7 @@
 // Unit tests for IdentificationRecord, one row of the local history table.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/data/history/identification_record.dart';
+import 'package:kalimantanbio_mobile/data/history/identification_record.dart';
 
 IdentificationRecord _record() => IdentificationRecord(
   id: 7,

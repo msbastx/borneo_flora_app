@@ -1,16 +1,26 @@
-# untitled
+# KalimantanBio Mobile (kalimantanbio_mobile)
 
-A new Flutter project.
+Aplikasi Android untuk identifikasi flora Kalimantan secara on-device, bagian klien dari portal kalimantanbio.com.
 
-## Getting Started
+## Isi repositori
 
-This project is a starting point for a Flutter application.
+| Folder | Isi |
+|---|---|
+| `lib/` | Kode aplikasi Flutter |
+| `assets/` | Model `model_flora.ptl`, label kelas, logo, dan ilustrasi panduan |
+| `test/`, `integration_test/` | Unit test, widget test, dan tes black box di ponsel |
+| `tool/` | Skrip uji di ponsel, pemasangan APK rilis, dan eksperimen model (`tool/eksperimen_model/`) |
+| `blackbox_results/` | Hasil tes black box, TM-03, dan unit test |
+| `backend_drf/` | Salinan kode REST API Django REST Framework dari repositori portal (lihat `backend_drf/README.md`) |
+| `postman/` | Koleksi Postman untuk REST API |
 
-A few resources to get you started if this is your first Flutter project:
+## Menjalankan
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+flutter run --dart-define=BIO_SERVER_BASE_URL=http://10.0.2.2:8001   # emulator + server lokal
+flutter test
+flutter build apk --split-per-abi
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Tanpa `BIO_SERVER_BASE_URL`, aplikasi memakai server produksi `http://kalimantanbio.com`.

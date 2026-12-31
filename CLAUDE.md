@@ -6,7 +6,7 @@ Aplikasi mobile identifikasi flora Kalimantan, dibangun dengan Flutter. Aplikasi
 
 Judul skripsi: "Pengembangan Aplikasi Mobile Identifikasi Flora Kalimantan Dengan Arsitektur Client-Server Berbasis Iterative Waterfall". Status saat ini: tahap implementasi, sambil mengerjakan revisi penguji (Bab 3 lebih dulu).
 
-Nama paket Flutter di `pubspec.yaml` masih `untitled`; impor Dart memakai `package:untitled/...`.
+Nama paket Flutter di `pubspec.yaml` adalah `kalimantanbio_mobile`; impor Dart di test memakai `package:kalimantanbio_mobile/...`.
 
 Workspace ini dipakai untuk dua pekerjaan:
 1. **Pengembangan aplikasi** (mode kode).
@@ -84,8 +84,9 @@ borneo_flora_app/
 │   ├── model_flora.ptl             # ~17,8 MB
 │   ├── class_names.txt             # 75 label (urutan = output model)
 │   ├── species_labels.json         # 75 entri (ai_key 0–74)
-│   └── app_icon.jpeg
+│   └── branding/, guide/, fonts/
 ├── test/
+│   ├── fixtures/                   # Foto uji praproses (portal_preprocessor_2048.jpeg)
 │   ├── report_draft_test.dart
 │   └── widget_test.dart
 ├── android/

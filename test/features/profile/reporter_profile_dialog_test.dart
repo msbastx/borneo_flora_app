@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:untitled/core/storage/app_prefs.dart';
-import 'package:untitled/features/profile/reporter_profile.dart';
-import 'package:untitled/features/profile/reporter_profile_dialog.dart';
+import 'package:kalimantanbio_mobile/core/storage/app_prefs.dart';
+import 'package:kalimantanbio_mobile/features/profile/reporter_profile.dart';
+import 'package:kalimantanbio_mobile/features/profile/reporter_profile_dialog.dart';
 
 Future<void> _openDialog(WidgetTester tester) async {
   await tester.pumpWidget(

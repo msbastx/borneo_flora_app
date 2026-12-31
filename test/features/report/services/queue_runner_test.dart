@@ -2,8 +2,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/features/report/models/report_queue_item.dart';
-import 'package:untitled/features/report/services/queue_runner.dart';
+import 'package:kalimantanbio_mobile/features/report/models/report_queue_item.dart';
+import 'package:kalimantanbio_mobile/features/report/services/queue_runner.dart';
 
 /// Antrean di memori, meniru tabel report_queue.
 class MemoryStore implements ReportQueueStore {

@@ -3,8 +3,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:untitled/core/storage/app_prefs.dart';
-import 'package:untitled/features/profile/reporter_profile.dart';
+import 'package:kalimantanbio_mobile/core/storage/app_prefs.dart';
+import 'package:kalimantanbio_mobile/features/profile/reporter_profile.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

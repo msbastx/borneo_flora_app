@@ -19,16 +19,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:untitled/core/utils/uuid_v4.dart';
-import 'package:untitled/data/species_api_repository.dart';
-import 'package:untitled/features/identification/identification_controller.dart';
-import 'package:untitled/features/identification/models/identification_status.dart';
-import 'package:untitled/features/identification/services/flora_classifier.dart';
-import 'package:untitled/features/report/models/report_queue_item.dart';
-import 'package:untitled/features/report/report_config.dart';
-import 'package:untitled/features/report/repositories/report_queue_repository.dart';
-import 'package:untitled/features/report/services/dio_report_sender.dart';
-import 'package:untitled/features/report/services/queue_runner.dart';
+import 'package:kalimantanbio_mobile/core/utils/uuid_v4.dart';
+import 'package:kalimantanbio_mobile/data/species_api_repository.dart';
+import 'package:kalimantanbio_mobile/features/identification/identification_controller.dart';
+import 'package:kalimantanbio_mobile/features/identification/models/identification_status.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/flora_classifier.dart';
+import 'package:kalimantanbio_mobile/features/report/models/report_queue_item.dart';
+import 'package:kalimantanbio_mobile/features/report/report_config.dart';
+import 'package:kalimantanbio_mobile/features/report/repositories/report_queue_repository.dart';
+import 'package:kalimantanbio_mobile/features/report/services/dio_report_sender.dart';
+import 'package:kalimantanbio_mobile/features/report/services/queue_runner.dart';
 
 import 'support/blackbox_log.dart';
 

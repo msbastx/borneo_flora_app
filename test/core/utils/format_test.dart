@@ -2,10 +2,10 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/core/utils/date_label.dart';
-import 'package:untitled/core/utils/format.dart';
-import 'package:untitled/core/utils/scientific_name.dart';
-import 'package:untitled/core/utils/uuid_v4.dart';
+import 'package:kalimantanbio_mobile/core/utils/date_label.dart';
+import 'package:kalimantanbio_mobile/core/utils/format.dart';
+import 'package:kalimantanbio_mobile/core/utils/scientific_name.dart';
+import 'package:kalimantanbio_mobile/core/utils/uuid_v4.dart';
 
 void main() {
   group('format', () {

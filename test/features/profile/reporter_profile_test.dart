@@ -2,7 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/features/profile/reporter_profile.dart';
+import 'package:kalimantanbio_mobile/features/profile/reporter_profile.dart';
 
 void main() {
   group('ReporterProfile', () {

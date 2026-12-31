@@ -2,7 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/features/report/models/report_queue_item.dart';
+import 'package:kalimantanbio_mobile/features/report/models/report_queue_item.dart';
 
 void main() {
   group('ReportQueueItem.formFields', () {

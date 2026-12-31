@@ -2,9 +2,9 @@
 // the confidence labels shown on the result card.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/features/identification/identification_config.dart';
-import 'package:untitled/features/identification/models/confidence_level.dart';
-import 'package:untitled/features/identification/models/flora_prediction.dart';
+import 'package:kalimantanbio_mobile/features/identification/identification_config.dart';
+import 'package:kalimantanbio_mobile/features/identification/models/confidence_level.dart';
+import 'package:kalimantanbio_mobile/features/identification/models/flora_prediction.dart';
 
 void main() {
   group('Batas skor keyakinan', () {

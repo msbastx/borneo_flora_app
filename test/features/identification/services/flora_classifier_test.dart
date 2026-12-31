@@ -1,7 +1,7 @@
 // Unit tests for the softmax step of FloraClassifier.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/features/identification/services/flora_classifier.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/flora_classifier.dart';
 
 void main() {
   group('Softmax FloraClassifier', () {

@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:untitled/features/guide/capture_guide_screen.dart';
-import 'package:untitled/main.dart';
+import 'package:kalimantanbio_mobile/features/guide/capture_guide_screen.dart';
+import 'package:kalimantanbio_mobile/main.dart';
 
 const List<String> _titles = [
   'Kenali flora Kalimantan dari satu foto',

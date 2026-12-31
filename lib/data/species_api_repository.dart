@@ -106,6 +106,16 @@ class SpeciesApiRepository {
         _nonEmptyString(json['image_url']) ??
         _nonEmptyString(json['image']);
 
+    final String? className = isVerified
+        ? _validMetadata(_nonEmptyString(taxonomy['class_name']))
+        : null;
+    final String? order = isVerified
+        ? _validMetadata(_nonEmptyString(taxonomy['order']))
+        : null;
+    final String? source = isVerified
+        ? _validMetadata(_nonEmptyString(json['source']))
+        : null;
+
     return FloraItem(
       serverId: serverId,
       index: (requestedAiKey + 1).toString().padLeft(2, '0'),
@@ -121,6 +131,10 @@ class SpeciesApiRepository {
       isProtected: isProtected,
       imageUrl: imageUrl,
       isVerified: isVerified,
+      className: className,
+      order: order,
+      speciesType: endemicStatusKnown ? typeRaw : null,
+      source: source,
     );
   }
 

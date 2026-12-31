@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../identification/identification_config.dart';
 import 'guide_theme.dart';
 import 'widgets/guide_widgets.dart';
 
@@ -33,16 +34,23 @@ class GuideStep {
   final String? illustration;
 }
 
-const List<GuideStep> kGuideSteps = [
-  GuideStep(
+/// Persentase ambang penerimaan untuk teks panduan, contoh "70%".
+String get _thresholdPercent =>
+    '${(IdentificationConfig.acceptanceThreshold * 100).round()}%';
+
+/// Angka di teks panduan diambil dari [IdentificationConfig] agar selalu
+/// sama dengan model yang dibundel, bukan diketik manual.
+final List<GuideStep> kGuideSteps = [
+  const GuideStep(
     eyebrow: 'SELAMAT DATANG',
     title: 'Kenali flora Kalimantan dari satu foto',
-    body: 'Aplikasi ini mengenali 75 spesies flora dari repositori '
+    body: 'Aplikasi ini mengenali ${IdentificationConfig.classCount} spesies '
+        'flora dari repositori '
         'kalimantanbio.com langsung di ponsel, tanpa internet. Tidak perlu '
         'mendaftar, langsung pakai.',
     illustration: 'assets/guide/panduan_1_selamat_datang.png',
   ),
-  GuideStep(
+  const GuideStep(
     eyebrow: 'LANGKAH 1 · AMBIL CITRA',
     title: 'Isi bingkai dengan satu bagian tumbuhan',
     bullets: [
@@ -64,13 +72,13 @@ const List<GuideStep> kGuideSteps = [
   GuideStep(
     eyebrow: 'LANGKAH 2 · BACA HASIL',
     title: 'Persentase itu keyakinan model, bukan kepastian',
-    body: 'Hasil diterima bila skor teratas minimal 70%. Di bawah itu, '
+    body: 'Hasil diterima bila skor teratas minimal $_thresholdPercent. Di bawah itu, '
         'aplikasi menandai citra sebagai tidak dikenali. Skor tinggi belum '
         'tentu benar, jadi periksa kandidat lain dan tunggu verifikasi '
         'server sebelum menyimpulkan.',
     illustration: 'assets/guide/panduan_3_baca_hasil.png',
   ),
-  GuideStep(
+  const GuideStep(
     eyebrow: 'LANGKAH 3 · IKUT BERKONTRIBUSI',
     title: 'Kirim temuan, lengkapi peta sebaran',
     body: 'Citra yang tidak dikenali dan temuan spesies endemik bisa Anda '
@@ -85,14 +93,17 @@ const List<GuideStep> kGuideSteps = [
 class CaptureGuideScreen extends StatefulWidget {
   const CaptureGuideScreen({
     super.key,
-    this.steps = kGuideSteps,
+    List<GuideStep>? steps,
     this.onFinish,
     this.onSkip,
     this.initialDontShowAgain = false,
     this.onDontShowAgainChanged,
-  });
+  }) : _steps = steps;
 
-  final List<GuideStep> steps;
+  final List<GuideStep>? _steps;
+
+  /// Langkah yang ditampilkan. Bawaannya [kGuideSteps].
+  List<GuideStep> get steps => _steps ?? kGuideSteps;
 
   /// Nilai awal pilihan "Jangan tampilkan panduan ini lagi".
   final bool initialDontShowAgain;

@@ -21,6 +21,10 @@ class FloraItem {
     this.isProtected = false,
     this.imageUrl,
     this.isVerified = false,
+    this.className,
+    this.order,
+    this.speciesType,
+    this.source,
   });
 
   /// ID spesies pada PostgreSQL/Django, null untuk katalog lokal/dummy.
@@ -51,6 +55,29 @@ class FloraItem {
 
   final bool isProtected;
   final String? imageUrl;
+
+  /// Kelas dan ordo dari `taxonomy` respons server. Null untuk katalog lokal.
+  final String? className;
+  final String? order;
+
+  /// Nilai mentah `type` dari server: 'endemic', 'native', atau 'invasive'.
+  /// Hanya diisi bila metadata terverifikasi.
+  final String? speciesType;
+
+  /// Rujukan pustaka atau sumber data dari kolom `source` server.
+  final String? source;
+
+  /// Label status sebaran untuk tab Konservasi. Status yang belum
+  /// diverifikasi ditulis apa adanya, bukan dianggap non-endemik.
+  String get distributionStatusLabel {
+    if (!endemicStatusKnown) return 'Belum diverifikasi';
+    return switch (speciesType) {
+      'endemic' => 'Endemik Kalimantan',
+      'native' => 'Asli, tidak endemik',
+      'invasive' => 'Invasif',
+      _ => 'Belum diverifikasi',
+    };
+  }
 
   ScientificName get parsedName => ScientificName.parse(scientificName);
 }

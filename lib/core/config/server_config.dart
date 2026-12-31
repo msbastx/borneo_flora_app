@@ -45,5 +45,6 @@ class ServerConfig {
   /// Link web kanonik untuk satu spesies. Portal memakai id numerik.
   static String speciesWebUrl(int id) => '$baseUrl/repository/$id/';
 
-  static const int approximationRadiusKm = 10;
+  /// Radius pergeseran maksimum dari [CoordinateApproximator] (grid 0,01°).
+  static const int approximationRadiusKm = 1;
 }

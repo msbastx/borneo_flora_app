@@ -1,17 +1,29 @@
 // Unit tests for ReportDraft and the approximate coordinate grid.
 
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:untitled/features/report/models/report_decision.dart';
-import 'package:untitled/features/report/models/report_draft.dart';
-import 'package:untitled/features/report/services/coordinate_approximator.dart';
+import 'package:kalimantanbio_mobile/features/report/models/report_decision.dart';
+import 'package:kalimantanbio_mobile/features/report/models/report_draft.dart';
+import 'package:kalimantanbio_mobile/features/report/report_config.dart';
+import 'package:kalimantanbio_mobile/features/report/services/coordinate_approximator.dart';
 
 void main() {
   group('CoordinateApproximator', () {
-    test('membulatkan ke grid 0,1 derajat', () {
-      final r = CoordinateApproximator.approximate(-1.1023, 116.8412);
-      expect(r.latitude, -1.1);
-      expect(r.longitude, 116.8);
+    test('membulatkan ke grid 0,01 derajat', () {
+      final r = CoordinateApproximator.approximate(-1.1063, 116.8412);
+      expect(r.latitude, -1.11);
+      expect(r.longitude, 116.84);
+    });
+
+    test('pergeseran tetap di dalam radius yang dijanjikan', () {
+      const double lat = -1.104999, lon = 116.835001;
+      final r = CoordinateApproximator.approximate(lat, lon);
+      // 1 derajat sekitar 111,32 km di khatulistiwa.
+      final double dKm = 111.32 *
+          math.sqrt(math.pow(r.latitude - lat, 2) + math.pow(r.longitude - lon, 2));
+      expect(dKm, lessThan(ReportConfig.approximationRadiusKm));
     });
   });
 
@@ -30,7 +42,7 @@ void main() {
       );
       expect(d.coordinateMode, CoordinateMode.approximate);
       expect(d.latitude, -1.1);
-      expect(d.longitude, 116.8);
+      expect(d.longitude, 116.84);
       expect(d.toRow()['coordinate_mode'], 'approximate');
       expect(d.toRow()['report_type'], 'endemic_finding');
     });

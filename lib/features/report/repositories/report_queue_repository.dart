@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -12,6 +14,7 @@ import '../models/report_queue_item.dart';
 import '../report_config.dart';
 import '../services/dio_report_sender.dart';
 import '../services/queue_runner.dart';
+import '../services/upload_image_preparer.dart';
 
 /// Antrean laporan offline (store-and-forward) di atas tabel `report_queue`.
 ///
@@ -70,7 +73,8 @@ class ReportQueueRepository implements ReportQueueStore {
   // Menulis antrean
   // ------------------------------------------------------------------
 
-  /// Menyalin citra ke folder aplikasi lalu menyimpan laporan sebagai PENDING.
+  /// Menyimpan salinan citra tanpa EXIF di folder aplikasi, lalu menyimpan
+  /// laporan sebagai PENDING.
   Future<ReportQueueItem> enqueue(ReportQueueItem item) async {
     // image_picker sering mengembalikan path cache sementara. Citra disalin ke
     // folder dokumen agar laporan offline tetap ada setelah aplikasi ditutup.
@@ -96,9 +100,24 @@ class ReportQueueRepository implements ReportQueueStore {
     final Directory imageDirectory =
         Directory(p.join(appDirectory.path, 'mobile_report_queue'));
     await imageDirectory.create(recursive: true);
-    final File destination = File(p.join(imageDirectory.path, '${item.id}$extension'));
+    // Salinan selalu JPEG tanpa EXIF, sehingga GPS asli di metadata foto
+    // tidak ikut terkirim dan ukuran berkas tetap di bawah batas server.
+    final File destination = File(p.join(imageDirectory.path, '${item.id}.jpg'));
     if (!await destination.exists()) {
-      await source.copy(destination.path);
+      final Uint8List original = await source.readAsBytes();
+      final Uint8List prepared;
+      try {
+        prepared = await Isolate.run(
+          () => UploadImagePreparer.prepareJpeg(original),
+        );
+      } on FormatException {
+        throw const ReportQueueException(
+          'Citra tidak dapat dibaca; laporan belum masuk antrean.',
+        );
+      } on UploadImageTooLarge catch (error) {
+        throw ReportQueueException(error.toString());
+      }
+      await destination.writeAsBytes(prepared, flush: true);
     }
     return item.copyWith(imagePath: destination.path);
   }

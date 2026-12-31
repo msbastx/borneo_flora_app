@@ -92,3 +92,33 @@ TM03|4_bukan_flora/06_abu_polos.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|
 TM03|4_bukan_flora/07_garis_merah.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|diterima
 
 === SELESAI ===
+=== Skor TM-03 foto demo, 31/12/2026 10:19 ===
+
+[Iterasi 2]
+TM03META|accept=0.7|candidate=0.7|count=24
+TM03|1_flora_generik/01_Aloe_vera.jpg|6|Aloe vera (L.) Burm.f|0.5341|ditolak|4.897e+0
+TM03|1_flora_generik/02_Aquilaria_beccariana.jpg|10|Aquilaria beccariana Thymelaeaceae|0.9854|diterima|8.414e+0
+TM03|1_flora_generik/03_Cocos_nucifera.jpg|14|Cocos nucifera L|0.2742|ditolak|3.605e+0
+TM03|1_flora_generik/04_Eusideroxylon_zwageri.jpg|32|Etlingera balikpapanensis Zingiberaceae|0.2935|ditolak|3.820e+0
+TM03|1_flora_generik/05_Hibiscus_rosa_sinensis.jpg|38|Hibiscus rosa-sinensis L|0.9424|diterima|6.973e+0
+TM03|1_flora_generik/06_Nepenthes_mirabilis.jpg|24|Dipterocarpus confertus Dipterocarpaceae|0.6447|ditolak|5.015e+0
+TM03|2_flora_endemik/01_Borassodendron_borneensis.jpg|29|Durio dulcis Bombacaceae|0.2575|ditolak|3.576e+0
+TM03|2_flora_endemik/02_Diospyros_borneensis.jpg|22|Diospyros borneensis Hiern|0.6346|ditolak|4.995e+0
+TM03|2_flora_endemik/03_Durio_dulcis.jpg|29|Durio dulcis Bombacaceae|0.9916|diterima|8.822e+0
+TM03|2_flora_endemik/04_Etlingera_balikpapanensis.jpg|32|Etlingera balikpapanensis Zingiberaceae|0.9894|diterima|8.673e+0
+TM03|2_flora_endemik/05_Shorea_beccariana.jpg|58|Shorea beccariana Dipterocarpaceae|0.9897|diterima|8.658e+0
+TM03|3_flora_tidak_dikenal/01_Abelmoschus_moschatus.jpg|50|Nepenthes mirabilis Druce|0.6500|ditolak|4.992e+0
+TM03|3_flora_tidak_dikenal/02_Acanthus_ilicifolius.jpg|29|Durio dulcis Bombacaceae|0.2360|ditolak|3.298e+0
+TM03|3_flora_tidak_dikenal/03_Acorus_calamus.jpg|9|Amorphophallus paeoniifolius (Dennst.) Nicolson|0.1112|ditolak|2.357e+0
+TM03|3_flora_tidak_dikenal/04_Acrostichum_aureum.jpg|41|Hopea pedicellata (Brandis) Symington|0.2226|ditolak|3.527e+0
+TM03|3_flora_tidak_dikenal/05_Terminalia_catappa.jpg|43|Hura crepitans L|0.3798|ditolak|3.947e+0
+TM03|3_flora_tidak_dikenal/06_Zingiber_umbonata.jpg|18|Costus woodsonii Maas|0.4832|ditolak|4.269e+0
+TM03|4_bukan_flora/01_derau_warna.jpg|32|Etlingera balikpapanensis Zingiberaceae|0.0528|ditolak|1.473e+0
+TM03|4_bukan_flora/02_lingkaran_biru.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|ditolak-logit|6.194e+5
+TM03|4_bukan_flora/03_gradasi.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|ditolak-logit|1.510e+7
+TM03|4_bukan_flora/04_papan_catur.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|ditolak-logit|1.592e+4
+TM03|4_bukan_flora/05_dokumen.jpg|32|Etlingera balikpapanensis Zingiberaceae|0.0568|ditolak|1.502e+0
+TM03|4_bukan_flora/06_abu_polos.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|ditolak-logit|2.738e+7
+TM03|4_bukan_flora/07_garis_merah.jpg|27|Dracaena trifasciata (Prain) Mabb|1.0000|ditolak-logit|1.320e+4
+
+=== SELESAI ===

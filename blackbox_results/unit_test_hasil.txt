@@ -1,9 +1,9 @@
-=== 23/12/2026  8:45:37,75 === 
+=== 31/12/2026 13:22:50,18 === 
 Resolving dependencies...
 Downloading packages...
-  archive 4.3.0 (4.8.0 available)
+  archive 4.3.0 (4.8.3 available)
   camera 0.11.4 (0.12.2 available)
-  camera_android_camerax 0.6.30 (0.7.6+4 available)
+  camera_android_camerax 0.6.30 (0.7.6+5 available)
   camera_avfoundation 0.9.23+2 (0.11.1 available)
   camera_platform_interface 2.14.0 (2.15.1 available)
   camera_web 0.3.5+6 (0.3.6 available)
@@ -16,14 +16,10 @@ Downloading packages...
   crypto 3.0.7 (3.0.8 available)
   cupertino_icons 1.0.9 (2.0.0 available)
   dbus 0.7.15 (0.8.1 available)
+  dio 5.11.1 (5.12.0 available)
+  dio_web_adapter 2.2.2 (2.2.3 available)
   file_selector_macos 0.9.5+1 (0.9.5+2 available)
   flutter_native_splash 2.4.7 (2.4.8 available)
-  flutter_secure_storage 9.2.4 (11.2.0 available)
-  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
-  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
-  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
-  flutter_secure_storage_web 1.2.1 (2.1.1 available)
-  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
   gal 2.3.3 (3.0.2 available)
   geolocator 13.0.4 (14.2.0 available)
   geolocator_android 4.6.2 (5.3.1 available)
@@ -35,15 +31,14 @@ Downloading packages...
   html 0.15.7 (0.15.8 available)
   http 1.6.0 (1.7.0 available)
   http_parser 4.1.2 (4.1.3 available)
-  image 4.10.1 (4.13.1 available)
+  image 4.10.1 (4.15.1 available)
   image_picker 1.2.3 (1.2.4 available)
-  image_picker_android 0.8.13+17 (0.8.13+25 available)
+  image_picker_android 0.8.13+17 (0.8.13+26 available)
   image_picker_ios 0.8.13+7 (0.8.13+16 available)
   image_picker_platform_interface 2.11.1 (2.11.2 available)
   jni 1.1.0 (1.3.0 available)
   jni_flutter 1.0.4+1 (1.1.1 available)
   jni_util 1.0.0 (1.0.1 available)
-  js 0.6.7 (0.7.2 available)
   matcher 0.12.17 (0.12.20 available)
   material_color_utilities 0.11.1 (0.13.1 available)
   meta 1.17.0 (1.19.0 available)
@@ -55,7 +50,7 @@ Downloading packages...
   path_provider_foundation 2.6.0 (2.6.1 available)
   path_provider_linux 2.2.2 (2.2.3 available)
   path_provider_windows 2.3.0 (2.3.1 available)
-  petitparser 7.0.2 (7.3.0 available)
+  petitparser 7.0.2 (7.4.0 available)
   platform 3.1.6 (3.2.0 available)
   posix 6.5.2 (6.5.4 available)
   pytorch_lite 4.3.2 (discontinued replaced by executorch_flutter)
@@ -82,97 +77,107 @@ Downloading packages...
   webview_flutter_android 4.12.0 (4.14.1 available)
   webview_flutter_wkwebview 3.25.1 (3.27.2 available)
   win32 5.15.0 (6.4.0 available)
-  xml 6.6.1 (7.2.0 available)
+  xml 6.6.1 (7.4.0 available)
 Got dependencies!
 1 package is discontinued.
-81 packages have newer versions incompatible with dependency constraints.
+76 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 00:00 +0: loading F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart
-00:00 +0: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format ukuran berkas memakai koma desimal
-00:00 +1: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format persen memakai koma desimal
-00:00 +2: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format koordinat 4 desimal
-00:00 +3: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format ekstensi berkas
-00:00 +4: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets memuat seluruh kelas model sebagai katalog offline
-00:00 +5: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets memuat seluruh kelas model sebagai katalog offline
-00:00 +6: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets memuat seluruh kelas model sebagai katalog offline
-00:00 +7: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format tambahan jumlah digit desimal bisa diatur
-00:00 +8: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets label model dengan famili atau pemerian tetap ditemukan
-00:00 +9: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format tambahan berkas tanpa ekstensi diberi label FILE
-00:00 +10: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan panduan belum pernah dilihat pada pemasangan baru
-00:00 +11: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan panduan belum pernah dilihat pada pemasangan baru
-00:00 +12: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan panduan belum pernah dilihat pada pemasangan baru
-00:00 +13: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan panduan belum pernah dilihat pada pemasangan baru
-00:00 +14: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: ScientificName.parse memisahkan genus, epitet, famili, dan pemerian
-00:00 +15: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: ScientificName.parse memisahkan genus, epitet, famili, dan pemerian
-00:00 +16: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs profil pelapor izin kirim otomatis bawaannya mati
-00:00 +17: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs profil pelapor izin kirim otomatis bawaannya mati
+00:00 +0: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan panduan belum pernah dilihat pada pemasangan baru
+00:00 +1: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format ukuran berkas memakai koma desimal
+00:00 +2: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan pilihan jangan tampilkan lagi tersimpan dan bisa dibatalkan
+00:00 +3: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs panduan pilihan jangan tampilkan lagi tersimpan dan bisa dibatalkan
+00:00 +4: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format koordinat 4 desimal
+00:00 +5: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs profil pelapor izin kirim otomatis bawaannya mati
+00:00 +6: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs profil pelapor izin kirim otomatis bawaannya mati
+00:00 +7: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: generateUuidV4 berformat UUID versi 4
+00:00 +8: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: generateUuidV4 berformat UUID versi 4
+00:00 +9: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs kamera foto kamera disimpan ke galeri secara bawaan
+00:00 +10: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs kamera foto kamera disimpan ke galeri secara bawaan
+00:00 +11: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format tambahan jumlah digit desimal bisa diatur
+00:00 +12: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs kamera resetAll menghapus semua pengaturan
+00:00 +13: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: format tambahan berkas tanpa ekstensi diberi label FILE
+00:00 +14: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: formatDayLabel hari ini dan kemarin
+00:00 +15: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: formatDayLabel tanggal lain memakai nama bulan Indonesia
+00:00 +16: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: ScientificName.parse memisahkan genus, epitet, famili, dan pemerian
+00:00 +17: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: ScientificName.parse label sp. dan huruf besar dinormalkan
 00:00 +18: F:/Repo/borneo_flora_app/test/core/utils/format_test.dart: ScientificName.parse label model dan nama katalog menghasilkan kunci yang sama
-00:00 +19: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs profil pelapor profil disimpan dalam bentuk ternormalisasi
-00:00 +20: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs kamera foto kamera disimpan ke galeri secara bawaan
-00:00 +21: F:/Repo/borneo_flora_app/test/core/storage/app_prefs_test.dart: AppPrefs kamera resetAll menghapus semua pengaturan
+00:00 +19: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets memuat seluruh kelas model sebagai katalog offline
+00:00 +20: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets label model dengan famili atau pemerian tetap ditemukan
+00:00 +21: F:/Repo/borneo_flora_app/test/data/flora_repository_test.dart: FloraRepository.ensureLoadedFromAssets data lokal tanpa is_verified tidak dianggap terverifikasi
 00:00 +22: F:/Repo/borneo_flora_app/test/data/history/identification_record_test.dart: IdentificationRecord toMap dan fromMap bolak-balik tanpa kehilangan data
-00:01 +23: F:/Repo/borneo_flora_app/test/data/history/identification_record_test.dart: IdentificationRecord waktu disimpan dalam UTC dan status simpan sebagai 0 atau 1
-00:01 +24: F:/Repo/borneo_flora_app/test/data/history/identification_record_test.dart: IdentificationRecord baris baru tanpa id tidak menulis kolom id
-00:01 +25: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey memanggil endpoint species/lookup/ dengan parameter ai_key
-00:01 +26: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey spesies Plantae terverifikasi dibaca lengkap
-00:01 +27: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey status P.106 Dilindungi ditandai sebagai spesies dilindungi
-00:01 +28: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey kingdom selain Plantae tidak pernah dianggap terverifikasi
-00:01 +29: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey spesies yang belum diverifikasi tidak menampilkan status endemik
-00:01 +30: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey ai_key respons yang berbeda ditolak
-00:01 +31: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey ai_key negatif ditolak sebelum memanggil server
-00:01 +32: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey respons 404 diteruskan sebagai galat agar aplikasi memakai data lokal
-00:01 +33: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey hasil disimpan di cache sehingga server hanya dipanggil sekali
+00:00 +23: F:/Repo/borneo_flora_app/test/data/history/identification_record_test.dart: IdentificationRecord waktu disimpan dalam UTC dan status simpan sebagai 0 atau 1
+00:00 +24: F:/Repo/borneo_flora_app/test/data/history/identification_record_test.dart: IdentificationRecord baris baru tanpa id tidak menulis kolom id
+00:00 +25: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey memanggil endpoint species/lookup/ dengan parameter ai_key
+00:00 +26: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey spesies Plantae terverifikasi dibaca lengkap
+00:00 +27: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey status P.106 Dilindungi ditandai sebagai spesies dilindungi
+00:00 +28: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey kingdom selain Plantae tidak pernah dianggap terverifikasi
+00:00 +29: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey spesies yang belum diverifikasi tidak menampilkan status endemik
+00:00 +30: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey ai_key respons yang berbeda ditolak
+00:00 +31: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey ai_key negatif ditolak sebelum memanggil server
+00:00 +32: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey respons 404 diteruskan sebagai galat agar aplikasi memakai data lokal
+00:00 +33: F:/Repo/borneo_flora_app/test/data/species_api_repository_test.dart: SpeciesApiRepository.findByAiKey hasil disimpan di cache sehingga server hanya dipanggil sekali
 00:02 +34: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
-00:02 +35: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
-00:02 +36: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
-00:02 +37: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
-00:02 +38: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
-00:03 +39: F:/Repo/borneo_flora_app/test/features/identification/model_assets_test.dart: Aset model dan label jumlah label di class_names.txt sama dengan jumlah kelas model
-00:03 +40: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:03 +41: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:03 +42: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:03 +43: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:03 +44: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:03 +45: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
-00:04 +46: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: pilihan jangan tampilkan lagi dan tombol LEWATI bekerja
-00:04 +47: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Resize bilinear seperti Pillow 37x29 ke 7x5 sama persis dengan Pillow
-00:04 +48: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Resize bilinear seperti Pillow 417x301 ke 224x224 sama persis dengan Pillow
-00:04 +49: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Resize bilinear seperti Pillow ukuran yang sudah 224x224 tidak diubah
-00:04 +50: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Decode JPEG seperti Pillow (libjpeg-turbo) JPEG progresif 4:2:0 dengan EXIF orientasi 6 tidak diputar
-00:04 +51: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Decode JPEG seperti Pillow (libjpeg-turbo) JPEG baseline 4:2:2 dengan restart marker
-00:04 +52: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Decode JPEG seperti Pillow (libjpeg-turbo) segmen EXIF dibuang tanpa mengubah piksel
-00:04 +53: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng PNG RGB menghasilkan piksel yang sama dengan portal
-00:04 +54: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng PNG RGBA: alpha dibuang seperti convert("RGB")
+00:03 +35: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +36: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +37: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +38: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +39: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +40: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +41: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +42: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +43: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +44: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +45: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +46: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +47: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +48: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +49: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: layar panduan awal dapat dibangun
+00:03 +50: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: tombol Lanjut membuka empat langkah panduan berurutan
+00:04 +51: F:/Repo/borneo_flora_app/test/features/guide/capture_guide_screen_test.dart: pilihan jangan tampilkan lagi dan tombol LEWATI bekerja
+00:04 +52: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:04 +53: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:04 +54: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:04 +55: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:04 +56: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:04 +57: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +58: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +59: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +60: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +61: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +62: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +63: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +64: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +65: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +66: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:04 +67: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +58: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +59: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +60: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +61: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +62: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +63: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +64: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +65: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +66: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +67: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:05 +68: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:05 +69: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:05 +70: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
 00:05 +71: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
-00:05 +72: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +73: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +74: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +75: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +76: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +77: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +78: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +79: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +80: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +81: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +82: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +83: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +84: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
-00:05 +85: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: Lewati menutup dialog tanpa menyimpan profil
-00:05 +86: All tests passed!
+00:05 +72: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +73: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +74: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +75: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +76: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +77: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +78: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +79: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:05 +80: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:06 +81: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: nama kosong dan email salah ditolak
+00:06 +82: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +83: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +84: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +85: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +86: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +87: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +88: F:/Repo/borneo_flora_app/test/features/identification/services/portal_preprocessor_test.dart: Alur lengkap PortalPreprocessor.preparePng foto JPEG 2048x2048 (ikon aplikasi) sama persis dengan portal
+00:06 +89: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
+00:06 +90: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: profil valid tersimpan dan dialog tertutup
+00:06 +91: F:/Repo/borneo_flora_app/test/features/profile/reporter_profile_dialog_test.dart: Lewati menutup dialog tanpa menyimpan profil
+00:06 +92: F:/Repo/borneo_flora_app/test/features/report/services/upload_image_preparer_test.dart: UploadImagePreparer citra uji memang membawa EXIF GPS sebelum disiapkan
+00:06 +93: F:/Repo/borneo_flora_app/test/features/report/services/upload_image_preparer_test.dart: UploadImagePreparer membuang EXIF dan memutar piksel sesuai orientasi
+00:06 +94: F:/Repo/borneo_flora_app/test/features/report/services/upload_image_preparer_test.dart: UploadImagePreparer sisi terpanjang dibatasi 2048 piksel
+00:07 +95: F:/Repo/borneo_flora_app/test/features/report/services/upload_image_preparer_test.dart: UploadImagePreparer bukan citra ditolak dengan FormatException
+00:07 +96: All tests passed!
 EXIT=0 

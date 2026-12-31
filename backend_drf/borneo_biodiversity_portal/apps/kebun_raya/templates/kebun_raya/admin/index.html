@@ -1,0 +1,147 @@
+{% extends "admin/base.html" %}
+{% load i18n unfold %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+  {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;">
+      <div>
+        {% component "unfold/components/title.html" %}
+          {% if kr_selected %}{{ kr_selected.name }}{% else %}Pemantauan laporan aplikasi mobile{% endif %}
+        {% endcomponent %}
+        {% component "unfold/components/text.html" with class="text-base-500" %}
+          Laporan baru dinilai Kebun Raya lebih dulu. Hasil penilaian diteruskan ke admin portal untuk keputusan akhir dan penayangan di peta.
+        {% endcomponent %}
+      </div>
+      {% if kr_gardens|length > 1 %}
+        <form method="get" style="display:flex;gap:.5rem;align-items:center;">
+          <label for="kr-kebun" class="text-sm font-semibold">Kebun raya</label>
+          <select id="kr-kebun" name="kebun" onchange="this.form.submit()"
+                  class="border border-base-200 rounded-default px-3 py-2 text-sm bg-white dark:bg-base-900 dark:border-base-700">
+            <option value="">Semua kebun raya</option>
+            {% for garden in kr_gardens %}
+              <option value="{{ garden.slug }}" {% if kr_selected and kr_selected.pk == garden.pk %}selected{% endif %}>{{ garden.name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if kr_unassigned %}
+      <div class="border border-red-600 rounded-default p-4 text-sm text-red-600">
+        {{ kr_unassigned }} laporan belum memiliki kebun raya. Atur kebun raya default di admin portal.
+      </div>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;">
+      {% for card in kr_cards %}
+        {% component "unfold/components/card.html" with href=card.href %}
+          <div class="text-sm font-semibold">{{ card.title }}</div>
+          <div class="text-3xl font-semibold text-primary-600" style="margin:.25rem 0;">{{ card.value }}</div>
+          <div class="text-xs text-base-500">{{ card.hint }}</div>
+        {% endcomponent %}
+      {% endfor %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;align-items:start;">
+      {% component "unfold/components/card.html" with title="Ringkasan" %}
+        <table class="w-full text-sm">
+          <tbody>
+            <tr><td style="padding:.35rem 0;">Total laporan masuk</td><td style="text-align:right;" class="font-semibold">{{ kr_stats.total }}</td></tr>
+            <tr><td style="padding:.35rem 0;">Masuk 7 hari terakhir</td><td style="text-align:right;" class="font-semibold">{{ kr_stats.last_week }}</td></tr>
+            <tr><td style="padding:.35rem 0;">Diterima admin portal</td><td style="text-align:right;" class="font-semibold text-green-700">{{ kr_stats.admin_accepted }}</td></tr>
+            <tr><td style="padding:.35rem 0;">Ditolak admin portal</td><td style="text-align:right;" class="font-semibold text-red-600">{{ kr_stats.admin_rejected }}</td></tr>
+          </tbody>
+        </table>
+      {% endcomponent %}
+
+      {% component "unfold/components/card.html" with title="Per jenis laporan" %}
+        <table class="w-full text-sm">
+          <tbody>
+            {% for row in kr_type_rows %}
+              <tr>
+                <td style="padding:.35rem 0;"><a href="{{ row.href }}" class="underline">{{ row.label }}</a></td>
+                <td style="text-align:right;" class="font-semibold">{{ row.count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endcomponent %}
+    </div>
+
+    {% component "unfold/components/card.html" with title="Laporan terbaru yang perlu dinilai" %}
+      {% if kr_latest %}
+        <div style="overflow-x:auto;">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-base-500">
+                <th style="text-align:left;padding:.4rem;">No.</th>
+                <th style="text-align:left;padding:.4rem;">Foto</th>
+                <th style="text-align:left;padding:.4rem;">Jenis</th>
+                <th style="text-align:left;padding:.4rem;">Spesies</th>
+                <th style="text-align:left;padding:.4rem;">Keyakinan AI</th>
+                <th style="text-align:left;padding:.4rem;">Diterima</th>
+                {% if kr_gardens|length > 1 %}<th style="text-align:left;padding:.4rem;">Kebun raya</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in kr_latest %}
+                <tr class="border-t border-base-200 dark:border-base-800">
+                  <td style="padding:.4rem;"><a href="{{ row.href }}" class="underline font-semibold">#{{ row.number }}</a></td>
+                  <td style="padding:.4rem;">{% if row.image %}<a href="{{ row.href }}"><img src="{{ row.image }}" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:6px;"></a>{% else %}-{% endif %}</td>
+                  <td style="padding:.4rem;">{{ row.type }}</td>
+                  <td style="padding:.4rem;">{% if row.species %}<em>{{ row.species }}</em>{% else %}-{% endif %}</td>
+                  <td style="padding:.4rem;">{{ row.confidence }}</td>
+                  <td style="padding:.4rem;white-space:nowrap;">{{ row.received|date:"d/m/Y H:i" }}</td>
+                  {% if kr_gardens|length > 1 %}<td style="padding:.4rem;">{{ row.garden }}</td>{% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm" style="margin-top:.75rem;"><a href="{{ kr_pending_url }}" class="underline">Lihat semua yang perlu dinilai</a> · <a href="{{ kr_all_url }}" class="underline">Semua laporan</a></p>
+      {% else %}
+        {% component "unfold/components/text.html" %}Tidak ada laporan yang menunggu penilaian.{% endcomponent %}
+      {% endif %}
+    {% endcomponent %}
+
+    {% if kr_garden_rows %}
+      {% component "unfold/components/card.html" with title="Per kebun raya" %}
+        <div style="overflow-x:auto;">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-base-500">
+                <th style="text-align:left;padding:.4rem;">Kebun raya</th>
+                <th style="text-align:right;padding:.4rem;">Total</th>
+                <th style="text-align:right;padding:.4rem;">Perlu dinilai</th>
+                <th style="text-align:right;padding:.4rem;">Diterima KR</th>
+                <th style="text-align:right;padding:.4rem;">Ditolak KR</th>
+                <th style="text-align:right;padding:.4rem;">Menunggu admin</th>
+                <th style="text-align:right;padding:.4rem;">Di peta</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in kr_garden_rows %}
+                <tr class="border-t border-base-200 dark:border-base-800">
+                  <td style="padding:.4rem;"><a href="{{ row.href }}" class="underline">{{ row.garden.name }}</a></td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.total }}</td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.pending }}</td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.accepted }}</td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.rejected }}</td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.waiting_admin }}</td>
+                  <td style="text-align:right;padding:.4rem;">{{ row.on_map }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endcomponent %}
+    {% endif %}
+  </div>
+{% endblock %}

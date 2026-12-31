@@ -77,7 +77,7 @@ class HistoryDetailScreen extends StatelessWidget {
 
     // Laporan berbasis spesies cukup melewati ambang kandidat; kurator tetap meninjaunya.
     final bool scoreAccepted =
-        record.confidence >= IdentificationConfig.confidenceThreshold;
+        record.passesThreshold(IdentificationConfig.confidenceThreshold);
 
     if (scoreAccepted && item?.isVerified == true && item?.endemicStatusKnown == true) {
       if (item!.isEndemic) {
@@ -90,7 +90,11 @@ class HistoryDetailScreen extends StatelessWidget {
 
     // Metadata belum terverifikasi atau status endemik belum diketahui: kirim
     // sebagai flora yang belum dikenali agar ditinjau kurator.
-    final String reason = !scoreAccepted
+    final String reason = record.isOutOfDistribution
+        ? 'Nilai keluaran model untuk citra ini jauh di luar rentang foto '
+            'tumbuhan, jadi skornya tidak dipakai. Laporan akan dikirim sebagai '
+            'citra yang belum dikenali untuk ditinjau kurator.'
+        : !scoreAccepted
         ? 'Confidence hasil ini (${(record.confidence * 100).toStringAsFixed(2)}%) '
             'belum melewati ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '
             'Laporan akan dikirim sebagai kandidat untuk ditinjau, bukan klaim identifikasi.'
@@ -119,7 +123,9 @@ class HistoryDetailScreen extends StatelessWidget {
               // Ini adalah riwayat hasil yang disimpan sebelumnya; keputusan
               // pelaporan tetap memeriksa ulang metadata server saat tombol ditekan.
               isConfident: true,
-              confidence: ConfidenceLevel.fromProbability(record.confidence),
+              confidence: record.isOutOfDistribution
+                  ? ConfidenceLevel.low
+                  : ConfidenceLevel.fromProbability(record.confidence),
               image: File(record.imagePath),
               onBack: () => Navigator.of(context).pop(),
               isSaved: record.isSaved,

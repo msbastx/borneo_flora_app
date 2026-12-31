@@ -38,6 +38,20 @@ abstract final class IdentificationConfig {
   static final double acceptanceThreshold =
       double.tryParse(_acceptanceThresholdText) ?? 0.7;
 
+  /// Batas logit terbesar (setelah skala 0.2 di dalam graph) untuk citra yang
+  /// masih berada dalam sebaran data latih. Pada eksperimen 29 Desember 2026,
+  /// 19 foto nyata menghasilkan logit maksimum paling besar 8,82, sedangkan
+  /// lima citra sintetis (warna polos, gradasi, lingkaran, papan catur, garis)
+  /// menghasilkan 1,35e4 sampai 2,74e7 dan skor softmax 100%. Nilai 50 berada
+  /// jauh di antara kedua kelompok. Di atas batas ini hasil diperlakukan
+  /// sebagai "tidak dapat diidentifikasi", berapa pun skornya.
+  static const String _maxLogitText = String.fromEnvironment(
+    'FLORA_MAX_LOGIT',
+    defaultValue: '50',
+  );
+  static final double maxInDistributionLogit =
+      double.tryParse(_maxLogitText) ?? 50;
+
   /// Sama dengan `best_threshold` di portal (`identifier/services.py`).
   static const double portalBestMatchThreshold = 0.7;
 

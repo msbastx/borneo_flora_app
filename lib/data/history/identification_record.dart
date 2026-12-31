@@ -7,6 +7,7 @@ class RecordCandidate {
     required this.aiKey,
     required this.label,
     required this.probability,
+    this.outOfDistribution = false,
   });
 
   factory RecordCandidate.fromJson(Map<String, dynamic> json) =>
@@ -14,6 +15,7 @@ class RecordCandidate {
         aiKey: json['ai_key'] as int,
         label: json['label'] as String,
         probability: (json['probability'] as num).toDouble(),
+        outOfDistribution: json['out_of_distribution'] == true,
       );
 
   /// Indeks kelas model (sama dengan `species.ai_key`).
@@ -25,10 +27,15 @@ class RecordCandidate {
   /// Rentang 0.0 sampai 1.0.
   final double probability;
 
+  /// Inferensi ditolak karena logit di luar sebaran data latih. Kunci JSON
+  /// ini opsional, jadi baris riwayat lama tetap terbaca tanpa migrasi.
+  final bool outOfDistribution;
+
   Map<String, Object> toJson() => {
         'ai_key': aiKey,
         'label': label,
         'probability': probability,
+        if (outOfDistribution) 'out_of_distribution': true,
       };
 }
 
@@ -86,6 +93,15 @@ class IdentificationRecord {
   final double confidence;
 
   final List<RecordCandidate> candidates;
+
+  /// Inferensi riwayat ini ditolak karena logit di luar sebaran data latih.
+  bool get isOutOfDistribution =>
+      candidates.isNotEmpty && candidates.first.outOfDistribution;
+
+  /// Skor riwayat lolos ambang kandidat dan tidak ditolak sebagai citra di
+  /// luar sebaran.
+  bool passesThreshold(double threshold) =>
+      !isOutOfDistribution && confidence >= threshold;
   final String? modelVersion;
   final String imagePath;
   final double? latitude;

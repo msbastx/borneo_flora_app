@@ -94,6 +94,13 @@ class FloraClassifier {
         .toList();
 
     final List<double> probabilities = softmax(scaledLogits);
+    final bool outOfDistribution = isOutOfDistribution(scaledLogits);
+    if (outOfDistribution) {
+      debugPrint(
+        '[FloraClassifier] logit maksimum melewati batas '
+        '${IdentificationConfig.maxInDistributionLogit}: citra di luar sebaran.',
+      );
+    }
 
     final List<FloraPrediction> predictions = List.generate(
       probabilities.length,
@@ -102,6 +109,7 @@ class FloraClassifier {
         label: _labels[i],
         probability: probabilities[i],
         logit: scaledLogits[i],
+        outOfDistribution: outOfDistribution,
       ),
     );
     predictions.sort((a, b) => b.probability.compareTo(a.probability));
@@ -109,6 +117,21 @@ class FloraClassifier {
     debugPrint('[FloraClassifier] top-5: ' + predictions.take(5).map((p) =>
         '${p.index}:${p.label} p=${p.probability.toStringAsFixed(6)} logit=${p.logit.toStringAsFixed(6)}').join(' | '));
     return predictions.take(topK).toList();
+  }
+
+  /// Citra di luar sebaran data latih (misalnya warna polos atau pola
+  /// sintetis) membuat aktivasi MobileNetV4 membesar sampai logit ribuan kali
+  /// lipat dari foto nyata. Logit yang tidak terhingga juga dianggap di luar
+  /// sebaran.
+  @visibleForTesting
+  static bool isOutOfDistribution(List<double> logits) {
+    for (final double value in logits) {
+      if (!value.isFinite ||
+          value.abs() > IdentificationConfig.maxInDistributionLogit) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @visibleForTesting

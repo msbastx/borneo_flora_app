@@ -29,12 +29,12 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:untitled/core/ui/app_messenger.dart';
-import 'package:untitled/features/home/home_screen.dart';
-import 'package:untitled/features/history/widgets/history_tile.dart';
-import 'package:untitled/features/report/widgets/report_status_parts.dart';
-import 'package:untitled/shared/widgets/portal_webview_tab.dart';
-import 'package:untitled/main.dart' show FloraApp;
+import 'package:kalimantanbio_mobile/core/ui/app_messenger.dart';
+import 'package:kalimantanbio_mobile/features/home/home_screen.dart';
+import 'package:kalimantanbio_mobile/features/history/widgets/history_tile.dart';
+import 'package:kalimantanbio_mobile/features/report/widgets/report_status_parts.dart';
+import 'package:kalimantanbio_mobile/shared/widgets/portal_webview_tab.dart';
+import 'package:kalimantanbio_mobile/main.dart' show FloraApp;
 
 import 'support/blackbox_log.dart';
 import 'support/fakes.dart';
@@ -322,16 +322,19 @@ Future<void> _runScenarios({
     scenario: 'Identifikasi gambar yang bukan flora',
     testData: 'Gambar sintetis (lingkaran biru di latar oranye)',
     expected:
-        'Hasil tidak dinyatakan sebagai spesies terverifikasi, melainkan tidak dikenal '
-        'atau kandidat dengan peringatan',
+        'Layar "Tidak dapat diidentifikasi" tampil. Gambar tidak tampil sebagai '
+        'kandidat maupun spesies terverifikasi',
     body: () async {
       if (!modelReady) throw StepSkipped('Model belum siap.');
       final _Identified result = await ui.identify(picker, synthetic.path);
       syntheticTier = result.tier;
-      if (result.key == verifiedKey) {
+      // Citra sintetis ini menghasilkan logit di atas batas
+      // IdentificationConfig.maxInDistributionLogit, jadi skor softmax 100%
+      // tidak boleh membuatnya lolos sebagai kandidat.
+      if (result.key != unidentifiedKey) {
         throw StepFailed(
-          'Gambar non-flora tampil sebagai hasil terverifikasi '
-          '(${result.seconds} detik).',
+          'Gambar non-flora tampil sebagai "${result.tier}", bukan '
+          '"tidak dapat diidentifikasi" (${result.seconds} detik).',
         );
       }
       return 'Tampil sebagai "${result.tier}" dalam ${result.seconds} detik.';
@@ -519,18 +522,23 @@ Future<void> _runScenarios({
     code: 'APP-19',
     useCase: 'UC-05',
     scenario: 'Melihat detail spesies dari hasil identifikasi',
-    testData: 'Detail riwayat → tab ILMIAH',
+    testData: 'Detail riwayat → tab RINGKASAN, lalu tab ILMIAH',
     expected:
-        'Tab ILMIAH menampilkan klasifikasi ilmiah dan nama ilmiah spesies',
+        'Tab RINGKASAN menampilkan sumber rujukan dan peringatan konsumsi, '
+        'lalu tab ILMIAH menampilkan klasifikasi ilmiah dan nama ilmiah spesies',
     body: () async {
       if (!historyOpened) throw StepSkipped('Detail riwayat tidak terbuka.');
+      // MB-11 and MB-12: source and consumption warning on the detail page.
+      await ui.waitFor(find.text('SUMBER RUJUKAN'));
+      await ui.waitFor(find.byKey(const ValueKey('species-safety-notice')));
       await ui.tap(find.text('ILMIAH'));
       await ui.waitFor(find.text('Klasifikasi ilmiah'));
       await ui.waitFor(find.text('NAMA ILMIAH'));
       await ui.popRoute();
       await ui.popRoute();
       await ui.waitHome();
-      return 'Tab ILMIAH menampilkan nama ilmiah.';
+      return 'Sumber rujukan dan peringatan konsumsi tampil, lalu tab ILMIAH '
+          'menampilkan nama ilmiah.';
     },
   );
 

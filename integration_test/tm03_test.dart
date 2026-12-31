@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:untitled/features/identification/identification_config.dart';
-import 'package:untitled/features/identification/services/flora_classifier.dart';
+import 'package:kalimantanbio_mobile/features/identification/identification_config.dart';
+import 'package:kalimantanbio_mobile/features/identification/services/flora_classifier.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -32,13 +32,25 @@ void main() {
 
     for (final File photo in photos) {
       final top = (await classifier.classify(photo, topK: 1)).first;
-      final String status = top.probability >= accept
+      // Iteration 1 (worktree) has no out-of-distribution flag, so the field is
+      // read dynamically and treated as false when it does not exist.
+      bool outOfDistribution = false;
+      String maxLogit = '-';
+      try {
+        outOfDistribution = (top as dynamic).outOfDistribution == true;
+      } catch (_) {}
+      try {
+        maxLogit = ((top as dynamic).logit as num).toStringAsExponential(3);
+      } catch (_) {}
+      final String status = outOfDistribution
+          ? 'ditolak-logit'
+          : top.probability >= accept
           ? 'diterima'
           : (top.probability >= candidate ? 'kandidat' : 'ditolak');
       final String name = p.relative(photo.path, from: dir.path).replaceAll('\\', '/');
       debugPrint(
         'TM03|$name|${top.index}|${top.label}|'
-        '${top.probability.toStringAsFixed(4)}|$status',
+        '${top.probability.toStringAsFixed(4)}|$status|$maxLogit',
       );
     }
   });

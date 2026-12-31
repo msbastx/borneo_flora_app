@@ -1,4 +1,5 @@
 import '../../../core/utils/format.dart';
+import '../identification_config.dart';
 
 /// Satu hasil prediksi untuk satu kelas flora.
 class FloraPrediction {
@@ -7,6 +8,7 @@ class FloraPrediction {
     required this.label,
     required this.probability,
     required this.logit,
+    this.outOfDistribution = false,
   });
 
   final int index;
@@ -17,6 +19,17 @@ class FloraPrediction {
 
   /// Skor mentah dari model sebelum softmax.
   final double logit;
+
+  /// True bila logit terbesar pada inferensi ini melewati
+  /// [IdentificationConfig.maxInDistributionLogit]. Citra seperti itu berada
+  /// di luar sebaran data latih, sehingga probabilitas softmax (sering 100%)
+  /// tidak bermakna dan hasil tidak boleh diterima.
+  final bool outOfDistribution;
+
+  /// Skor lolos ambang kandidat dan berasal dari citra dalam sebaran data.
+  bool get passesThreshold =>
+      !outOfDistribution &&
+      probability >= IdentificationConfig.confidenceThreshold;
 
   double get percent => probability * 100;
 

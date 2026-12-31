@@ -65,10 +65,14 @@ class IdentificationScreen extends StatelessWidget {
     await _reports.submitUnknown(
       context,
       source,
-      reasonText: 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati '
-          'ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '
-          'Bila ini memang flora, kirimkan fotonya agar kurator dapat meninjau dan '
-          'menambahkannya ke dataset.',
+      reasonText: top.prediction.outOfDistribution
+          ? 'Nilai keluaran model jauh di luar rentang foto tumbuhan, jadi skornya '
+              'tidak dipakai. Bila ini memang flora, kirimkan fotonya agar kurator '
+              'dapat meninjau dan menambahkannya ke dataset.'
+          : 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati '
+              'ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '
+              'Bila ini memang flora, kirimkan fotonya agar kurator dapat meninjau dan '
+              'menambahkannya ke dataset.',
     );
   }
 
@@ -98,13 +102,16 @@ class IdentificationScreen extends StatelessWidget {
     // Laporan berbasis spesies cukup melewati ambang kandidat, karena kurator
     // tetap meninjau setiap laporan sebelum tampil di peta.
     final bool acceptedForSpeciesFlow =
-        top.prediction.probability >= IdentificationConfig.confidenceThreshold &&
-        top.item?.isVerified == true;
+        top.prediction.passesThreshold && top.item?.isVerified == true;
 
     // Skor rendah ATAU metadata server belum terverifikasi. Status endemik
     // tidak pernah disimpulkan dari label model saja.
     if (!acceptedForSpeciesFlow) {
-      final String reasonText = top.prediction.probability <
+      final String reasonText = top.prediction.outOfDistribution
+          ? 'Nilai keluaran model jauh di luar rentang foto tumbuhan, jadi '
+              'skor ${top.prediction.percentLabel} tidak dipakai. Gambar '
+              'kemungkinan bukan flora.'
+          : top.prediction.probability <
               IdentificationConfig.confidenceThreshold
           ? 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati '
               'ambang penerimaan ${(IdentificationConfig.confidenceThreshold * 100).toStringAsFixed(2)}%. '

@@ -99,15 +99,22 @@ class IdentificationController extends ChangeNotifier {
         : ConfidenceLevel.fromProbability(top.prediction.probability);
   }
 
+  /// Logit terbesar melewati batas citra dalam sebaran data latih, sehingga
+  /// skor softmax tidak dipakai untuk menerima hasil.
+  bool get isOutOfDistribution =>
+      topResult?.prediction.outOfDistribution ?? false;
+
   /// Model melewati ambang confidence yang dipakai untuk penerimaan awal.
   bool get passesAcceptanceThreshold =>
+      !isOutOfDistribution &&
       (topResult?.prediction.probability ?? 0) >=
-      IdentificationConfig.acceptanceThreshold;
+          IdentificationConfig.acceptanceThreshold;
 
   /// Skor tertinggi cukup untuk ditampilkan sebagai kandidat flora.
   bool get passesCandidateThreshold =>
+      !isOutOfDistribution &&
       (topResult?.prediction.probability ?? 0) >=
-      IdentificationConfig.confidenceThreshold;
+          IdentificationConfig.confidenceThreshold;
 
   /// Sistem hanya menyebut hasil teridentifikasi bila skor model melewati
   /// ambang DAN katalog memiliki metadata yang diverifikasi.
@@ -118,6 +125,10 @@ class IdentificationController extends ChangeNotifier {
   String get recognitionIssue {
     final top = topResult;
     if (top == null) return 'Model belum menghasilkan kandidat flora.';
+    if (isOutOfDistribution) {
+      return 'Nilai keluaran model jauh di luar rentang foto tumbuhan. Gambar '
+          'kemungkinan bukan flora, misalnya warna polos atau pola buatan.';
+    }
     if (!passesAcceptanceThreshold) {
       final percent = (IdentificationConfig.acceptanceThreshold * 100).toStringAsFixed(2);
       return 'Skor kandidat tertinggi ${top.prediction.percentLabel} belum melewati ambang penerimaan ${percent}%. Gambar mungkin bukan flora atau prediksi model belum cukup kuat.';
@@ -150,6 +161,7 @@ class IdentificationController extends ChangeNotifier {
             label: c.label,
             probability: c.probability,
             logit: 0,
+            outOfDistribution: c.outOfDistribution,
           ),
           item: _repository.findByScientificName(c.label),
         ),
@@ -391,6 +403,7 @@ class IdentificationController extends ChangeNotifier {
                 aiKey: r.prediction.index,
                 label: r.prediction.label,
                 probability: r.prediction.probability,
+                outOfDistribution: r.prediction.outOfDistribution,
               ),
           ],
           modelVersion: IdentificationConfig.modelVersion,

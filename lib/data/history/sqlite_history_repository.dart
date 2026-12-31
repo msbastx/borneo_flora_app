@@ -12,6 +12,8 @@ import 'identification_record.dart';
 /// Candidate rows live in identification_suggestion; they are assembled into
 /// the `candidates_json` shape only in memory for IdentificationRecord.fromMap.
 class SqliteHistoryRepository implements IdentificationHistoryRepository {
+  static const String _outOfDistributionStatus = 'OUT_OF_DISTRIBUTION';
+
   SqliteHistoryRepository({AppDatabase? database})
       : _database = database ?? AppDatabase.instance;
 
@@ -85,6 +87,10 @@ class SqliteHistoryRepository implements IdentificationHistoryRepository {
         whereArgs: [id],
         orderBy: 'rank ASC, id ASC',
       );
+      // The out-of-distribution flag is stored in the legacy result_status
+      // column, so no schema migration is needed.
+      final bool outOfDistribution =
+          row['result_status'] == _outOfDistributionStatus;
       final synthesized = Map<String, Object?>.from(row)
         ..['candidates_json'] = jsonEncode([
           for (final suggestion in suggestions)
@@ -92,6 +98,7 @@ class SqliteHistoryRepository implements IdentificationHistoryRepository {
               'ai_key': suggestion['ai_key'],
               'label': suggestion['label'],
               'probability': suggestion['confidence'],
+              if (outOfDistribution) 'out_of_distribution': true,
             },
         ]);
       result.add(IdentificationRecord.fromMap(synthesized));
@@ -113,7 +120,9 @@ class SqliteHistoryRepository implements IdentificationHistoryRepository {
       ..remove('candidates_json')
       // Keep legacy v1 columns populated. Existing SQLite files still contain
       // NOT NULL constraints on result_status and identified_at after ALTER TABLE.
-      ..['result_status'] = 'IDENTIFIED'
+      ..['result_status'] = record.isOutOfDistribution
+          ? _outOfDistributionStatus
+          : 'IDENTIFIED'
       ..['ai_key'] = firstAiKey
       ..['identified_at'] = record.capturedAt.toUtc().toIso8601String();
   }

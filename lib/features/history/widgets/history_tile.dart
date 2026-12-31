@@ -85,7 +85,11 @@ class HistoryTile extends StatelessWidget {
                       children: [
                         Expanded(
                           child: ProgressBar(
-                            value: record.confidence,
+                            // Skor citra di luar sebaran tidak bermakna,
+                            // jadi bilah dikosongkan.
+                            value: record.isOutOfDistribution
+                                ? 0
+                                : record.confidence,
                             height: 4,
                             fillColor: IdentColors.green,
                             trackColor: IdentColors.barTrack,
@@ -93,7 +97,9 @@ class HistoryTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          formatPercent(record.confidence),
+                          record.isOutOfDistribution
+                              ? 'Tidak dikenali'
+                              : formatPercent(record.confidence),
                           style: IdentText.label(
                             color: IdentColors.green,
                             size: 11,

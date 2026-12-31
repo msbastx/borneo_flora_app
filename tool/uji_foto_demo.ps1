@@ -8,7 +8,11 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $Repo = Split-Path $PSScriptRoot -Parent
-$Pkg = 'biodiversitas.florneo'
+# Iteration 2 uses the new application ID; the iteration 1 commit still uses the old one.
+$PkgIter2 = 'com.kalimantanbio.mobile'
+$PkgIter1 = 'biodiversitas.florneo'
+$Pkg = $PkgIter2
+$RanIter1 = $false
 $Out = Join-Path $Repo 'blackbox_results\tm03_foto_demo.txt'
 $Log = Join-Path $Repo 'blackbox_results\tm03_foto_demo_log.txt'
 "=== MULAI $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ===" | Out-File $Log -Encoding utf8
@@ -41,15 +45,20 @@ foreach ($it in @(@('Iterasi 1', $Iter1), @('Iterasi 2', $Repo))) {
   if (-not $dir) { Say "$label dilewati: folder $($it[1]) tidak ada"; continue }
   Say "`n[$label] $dir"
   Push-Location $dir
+  $Pkg = if ($dir.Path -ne $Repo) { $PkgIter1 } else { $PkgIter2 }
   if ($dir.Path -ne $Repo) {
-    Copy-Item (Join-Path $Repo 'integration_test\tm03_test.dart') 'integration_test\tm03_test.dart' -Force
+    $RanIter1 = $true
+    # The iteration 2 package was renamed to kalimantanbio_mobile; the iteration 1
+    # commit still uses the old package name untitled.
+    (Get-Content (Join-Path $Repo 'integration_test\tm03_test.dart') -Raw) -replace 'package:kalimantanbio_mobile/', 'package:untitled/' |
+      Set-Content 'integration_test\tm03_test.dart' -Encoding utf8
     # At commit a29047c the Kotlin package of MainActivity (com.example.untitled) does not match the
     # Android namespace (biodiversitas.florneo), so the app closes right after launch. Fix it in this
     # disposable worktree only; it does not touch the model or inference code.
     $ma = 'android\app\src\main\kotlin\com\example\untitled\MainActivity.kt'
     if (Test-Path $ma) {
-      (Get-Content $ma -Raw) -replace 'package com\.example\.untitled', 'package biodiversitas.florneo' | Set-Content $ma -Encoding utf8
-      Say '  MainActivity disesuaikan ke paket biodiversitas.florneo (hanya di salinan iterasi 1)'
+      (Get-Content $ma -Raw) -replace 'package com\.example\.untitled', "package $PkgIter1" | Set-Content $ma -Encoding utf8
+      Say "  MainActivity disesuaikan ke paket $PkgIter1 (hanya di salinan iterasi 1)"
     }
   }
   if (Test-Path 'android\gradlew.bat') { Push-Location android; & .\gradlew.bat --stop 2>&1 | Out-Null; Pop-Location }
@@ -85,6 +94,9 @@ foreach ($it in @(@('Iterasi 1', $Iter1), @('Iterasi 2', $Repo))) {
 Say "`nMemasang ulang APK rilis iterasi 2 untuk demo ..."
 $abi = (AdbRun @('-s', $Dev, 'shell', 'getprop', 'ro.product.cpu.abi')).Trim()
 $Rel = Join-Path $Repo "build\app\outputs\flutter-apk\app-$abi-release.apk"
+$Pkg = $PkgIter2
+# Remove the iteration 1 test build so only one KalimantanBio Mobile stays on the phone.
+if ($RanIter1) { AdbRun @('-s', $Dev, 'uninstall', $PkgIter1) | Out-File $Log -Append -Encoding utf8 }
 AdbRun @('-s', $Dev, 'uninstall', $Pkg) | Out-File $Log -Append -Encoding utf8
 if (Test-Path $Rel) { $r = AdbRun @('-s', $Dev, 'install', $Rel); $r | Out-File $Log -Append -Encoding utf8; Say "  pasang rilis: $(if ($r -match 'Success') {'BERHASIL'} else {'GAGAL, jalankan pasang_rilis_hp_utama.bat'})" }
 else { Say '  APK rilis tidak ada, jalankan pasang_rilis_hp_utama.bat' }

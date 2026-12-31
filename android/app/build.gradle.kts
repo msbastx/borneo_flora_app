@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "biodiversitas.florneo"
+    namespace = "com.kalimantanbio.mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "30.0.16248370"
 
@@ -31,7 +31,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "biodiversitas.florneo"
+        applicationId = "com.kalimantanbio.mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Supported and tested range: Android 14 (API 34) to Android 15 (API 35).

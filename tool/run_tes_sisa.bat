@@ -5,7 +5,7 @@ setlocal
 cd /d "%~dp0.."
 if not exist blackbox_results mkdir blackbox_results
 set LOG=blackbox_results\tes_sisa_log.txt
-set PKG=biodiversitas.florneo
+set PKG=com.kalimantanbio.mobile
 set APK=build\app\outputs\flutter-apk\app-debug.apk
 set DRIVE=call flutter drive --driver=test_driver/sisa_driver.dart --target=integration_test/sisa_test.dart --use-application-binary %APK% --keep-app-running
 echo === MULAI %DATE% %TIME% === > %LOG%

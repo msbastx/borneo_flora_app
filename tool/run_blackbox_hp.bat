@@ -5,7 +5,7 @@ rem Log: blackbox_results\run_hp_minimum_log.txt
 setlocal
 cd /d "%~dp0.."
 set LOG=blackbox_results\run_hp_minimum_log.txt
-set PKG=biodiversitas.florneo
+set PKG=com.kalimantanbio.mobile
 set DATA=/sdcard/Android/data/%PKG%/files/blackbox
 set APK=build\app\outputs\flutter-apk\app-debug.apk
 echo === MULAI %DATE% %TIME% === > %LOG%

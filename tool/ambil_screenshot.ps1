@@ -5,7 +5,7 @@
 
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..')
-$Pkg = 'biodiversitas.florneo'
+$Pkg = 'com.kalimantanbio.mobile'
 $Apk = 'build\app\outputs\flutter-apk\app-debug.apk'
 $Out = 'screenshots_aplikasi'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null

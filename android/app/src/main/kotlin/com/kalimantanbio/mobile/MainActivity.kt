@@ -1,4 +1,4 @@
-package biodiversitas.florneo
+package com.kalimantanbio.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

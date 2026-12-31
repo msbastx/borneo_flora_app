@@ -46,11 +46,11 @@ API-02 sengaja dinyatakan **Gagal** bila belum ada satu pun `ai_key` 0–74 yang
    ```
 2. Hapus aplikasi KalimantanBio Mobile versi release dari HP. Tes memakai build debug, dan build debug tidak bisa dipasang di atas build release yang ditandatangani key lain.
    ```powershell
-   adb uninstall biodiversitas.florneo
+   adb uninstall com.kalimantanbio.mobile
    ```
    Setelah build debug terpasang (jalankan tes sekali), berikan izin kamera lebih dulu. Layar identifikasi memakai kamera realtime asli, dan pop-up izin Android tidak bisa diketuk oleh tes:
    ```powershell
-   adb shell pm grant biodiversitas.florneo android.permission.CAMERA
+   adb shell pm grant com.kalimantanbio.mobile android.permission.CAMERA
    ```
 3. Opsional, untuk menguji UC-01 dengan foto asli dan UC-04: siapkan dua foto.
    - `flora.jpg`: foto jelas salah satu dari 75 spesies model.
@@ -58,9 +58,9 @@ API-02 sengaja dinyatakan **Gagal** bila belum ada satu pun `ai_key` 0–74 yang
 
    Jalankan tes sekali dulu supaya folder aplikasi terbentuk, lalu salin fotonya:
    ```powershell
-   adb shell mkdir -p /sdcard/Android/data/biodiversitas.florneo/files/blackbox
-   adb push flora.jpg   /sdcard/Android/data/biodiversitas.florneo/files/blackbox/flora.jpg
-   adb push endemik.jpg /sdcard/Android/data/biodiversitas.florneo/files/blackbox/endemik.jpg
+   adb shell mkdir -p /sdcard/Android/data/com.kalimantanbio.mobile/files/blackbox
+   adb push flora.jpg   /sdcard/Android/data/com.kalimantanbio.mobile/files/blackbox/flora.jpg
+   adb push endemik.jpg /sdcard/Android/data/com.kalimantanbio.mobile/files/blackbox/endemik.jpg
    ```
    Tanpa foto ini, APP-16 dan APP-17 tercatat **Dilewati** beserta alasannya.
 

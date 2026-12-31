@@ -4,7 +4,7 @@ param([string]$Sdk = '34')
 # Log: blackbox_results\pasang_rilis_log.txt
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..')
-$Pkg = 'biodiversitas.florneo'
+$Pkg = 'com.kalimantanbio.mobile'
 $Log = 'blackbox_results\pasang_rilis_log.txt'
 "=== MULAI $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ===" | Out-File $Log -Encoding utf8
 function Say($msg) { Write-Host $msg; $msg | Out-File $Log -Append -Encoding utf8 }
